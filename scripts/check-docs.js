@@ -8,9 +8,10 @@
  * typescript/pixi.d.ts and typescript/p2.d.ts are compared with it and the findings are
  * printed. Nothing in the repository is written.
  *
- * Usage: node scripts/check-docs.js [--public-only]
+ * Usage: node scripts/check-docs.js [--public-only] [--category=id[,id...]]
  *
  * With --public-only, JSDoc members and functions marked private or protected are ignored.
+ * With --category, only findings in the listed category ids are printed, for example --category=return-type,member-type.
  */
 'use strict';
 
@@ -47,6 +48,9 @@ var findings = [];
 
 // Set by the --public-only flag. JSDoc members and functions marked private or protected are then ignored.
 var publicOnly = process.argv.slice(2).indexOf('--public-only') !== -1;
+
+// Set by the --category flag in main(). Null means every category is reported.
+var categoryFilter = null;
 
 function isPublicJsdoc (item)
 {
@@ -686,8 +690,51 @@ function checkUnderscoreNames (jsdoc)
 
 /* Output */
 
+// Parses --category=id[,id...]. Returns null when the flag is absent, otherwise the category ids to report.
+function parseCategoryFilter (args)
+{
+    var ids = null;
+    var known = categories.map(function (category) { return category.id; });
+
+    args.forEach(function (arg)
+    {
+        var match = (/^--category=(.*)$/).exec(arg);
+
+        if (match)
+        {
+            ids = (ids || []).concat(match[1].split(',').filter(Boolean));
+        }
+    });
+
+    if (ids === null)
+    {
+        return null;
+    }
+
+    if (ids.length === 0)
+    {
+        throw new Error('--category needs at least one category id.\nKnown categories: ' + known.join(', '));
+    }
+
+    var unknown = ids.filter(function (id) { return known.indexOf(id) === -1; });
+
+    if (unknown.length > 0)
+    {
+        throw new Error('Unknown category: ' + unknown.join(', ') + '\nKnown categories: ' + known.join(', '));
+    }
+
+    return ids;
+}
+
+function inCategoryFilter (f)
+{
+    return categoryFilter === null || categoryFilter.indexOf(f.category) !== -1;
+}
+
 function printReport (jsdocCount, tsCount)
 {
+    var shown = findings.filter(inCategoryFilter);
+
     console.log('Compared ' + jsdocCount + ' JSDoc classes with ' + tsCount + ' TypeScript classes (' + declarationFiles.join(', ') + ').');
 
     if (publicOnly)
@@ -695,9 +742,14 @@ function printReport (jsdocCount, tsCount)
         console.log('Only public JSDoc members and functions were compared (--public-only).');
     }
 
-    if (findings.length === 0)
+    if (categoryFilter !== null)
     {
-        console.log('No discrepancies found.');
+        console.log('Only categories ' + categoryFilter.join(', ') + ' are reported (--category).');
+    }
+
+    if (shown.length === 0)
+    {
+        console.log(categoryFilter !== null ? 'No discrepancies found in the selected categories.' : 'No discrepancies found.');
 
         return;
     }
@@ -707,7 +759,7 @@ function printReport (jsdocCount, tsCount)
 
     categories.forEach(function (category)
     {
-        var count = findings.filter(function (f) { return f.category === category.id; }).length;
+        var count = shown.filter(function (f) { return f.category === category.id; }).length;
 
         if (count > 0)
         {
@@ -717,7 +769,7 @@ function printReport (jsdocCount, tsCount)
 
     categories.forEach(function (category)
     {
-        var items = findings.filter(function (f) { return f.category === category.id; });
+        var items = shown.filter(function (f) { return f.category === category.id; });
 
         if (items.length === 0)
         {
@@ -741,6 +793,8 @@ function printReport (jsdocCount, tsCount)
 
 function main ()
 {
+    categoryFilter = parseCategoryFilter(process.argv.slice(2));
+
     var jsdoc = exportJsdoc();
     var declared = collectTypeScriptClasses();
     var jsClasses = Object.create(null);
