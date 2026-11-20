@@ -40,7 +40,7 @@ We _used_ to insist PRs went to `dev` but have removed this policy since the rel
 
 ### Ensure changes pass ESLint
 
-Run `npm run test` or use an ESLint plugin in your editor.
+Run `npm run check` or use an ESLint plugin in your editor.
 
 ### Testing changes
 
@@ -50,7 +50,7 @@ When making a code change you should always run `grunt buildtest` and test the g
 
 Don't edit the `*.comments.d.ts` files. Those will be generated later when a new release is built.
 
-Run `npm run test:ts`.
+Run `npm run check-ts`.
 
 ### Only commit relevant changes
 

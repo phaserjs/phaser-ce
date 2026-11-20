@@ -205,11 +205,11 @@ Releases of new versions of Phaser CE are under the community's control. If you 
 
 4. Run `npm run check-version`. Verify all the version numbers match except in `build/phaser.js`, which isn't rebuilt yet.
 
-5. From the root repo folder, run `npm run test` and make sure there are no errors. If there are, please fix them, or request that the original author of the code does so.
+5. From the root repo folder, run `npm run check` and make sure there are no errors. If there are, please fix them, or request that the original author of the code does so.
 
 6. Once ESLint passes run `npm run grunt release`, sit back, and wait. It will build all of the versions of Phaser CE required, update the doc files, TypeScript defs and lots more.
 
-7. Run `npm run test-build` and make sure there are no errors.
+7. Run `npm run check-build` and make sure there are no errors.
 
 8. Run `npm run check-version` and verify all the version numbers match.
 
@@ -228,7 +228,7 @@ Every Monday we publish the [Phaser World](https://phaser.world) newsletter. It'
 The [Contributors Guide][contribute] contains full details on how to help with Phaser CE development. The main points are:
 
 - Found a bug? Report it on [GitHub Issues][issues] and include a code sample.
-- Before submitting a Pull Request run `npm run test` and fix any errors.
+- Before submitting a Pull Request run `npm run check` and fix any errors.
 - Before contributing read the [code of conduct](https://github.com/phaserjs/phaser-ce/blob/master/CODE_OF_CONDUCT.md).
 
 Written something cool in Phaser? Please tell us about it in the [forum][forum], or email support@phaser.io

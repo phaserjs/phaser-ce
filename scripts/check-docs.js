@@ -8,7 +8,7 @@
  * typescript/pixi.d.ts and typescript/p2.d.ts are compared with it and the findings are
  * printed. Nothing in the repository is written.
  *
- * Usage: node scripts/check-tsdocs.js [--public-only]
+ * Usage: node scripts/check-docs.js [--public-only]
  *
  * With --public-only, JSDoc members and functions marked private or protected are ignored.
  */
@@ -129,7 +129,7 @@ function removeTempDir (dir)
 
 function exportJsdoc ()
 {
-    var tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'phaser-check-tsdocs-'));
+    var tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'phaser-check-docs-'));
 
     try
     {

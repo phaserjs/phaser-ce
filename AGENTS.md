@@ -12,7 +12,7 @@ Welcome, agents.
 - `resources/docstrap-master/template` is the JSDoc HTML template used by the `docs` task (`tasks/jsdoc-conf.json`).
 - `resources/jsdoc Export JSON/template` is the JSDoc JSON export template used by the `jsdoc` JSON task (`tasks/jsdocexportjson-conf.json`).
 - `tasks/` holds Grunt task configuration and helpers (`tasks/options/`, `tasks/manifests/`, `tasks/jsdoc-plugins/`).
-- `scripts/` holds the shell scripts used by `npm test` and build verification.
+- `scripts/` holds the shell scripts used by `npm run check` and build verification.
 - `docs/` holds generated JSDoc HTML. Do not hand-edit.
 - `src/pixi/` is a fork of Pixi v2 with its own manifests and `Intro.js`/`Outro.js`. It has diverged from upstream, so do not rely on current Pixi docs for it.
 - `src/stubs/` holds the replacements used when an optional module is excluded from a custom build (see the `*.stub.json` manifests in `tasks/manifests/`).
@@ -25,8 +25,8 @@ npm ci
 
 ## Build
 
-- `npm run grunt` runs the default task, which is `build`.
-- The `build` task compiles all Phaser variants into the temporary `dist/` folder.
+- `npm run build` runs `grunt build`, which compiles all Phaser variants into the temporary `dist/` folder.
+- `npm run grunt` runs the default task, which is also `build`.
 - The `dist` task compiles all variants and copies them into `build/`.
 - Custom builds: `npm run grunt -- custom --exclude=p2,tilemaps,retrofont`. Run without `--exclude` to list the optional modules.
 - Other custom build flags: `--filename`, `--sourcemap true`, `--split true`, `--uglify true`, `--verbose true`.
@@ -34,14 +34,14 @@ npm ci
 
 ## Testing and validation
 
-- `npm test` runs `test-src` (ESLint on `src/`) and then `test-ts` (TypeScript definition checks).
-- `npm run test-src` runs `eslint src`.
-- `npm run test-ts` runs `scripts/test-ts.sh`, which compiles the `.d.ts` files with `tsc --noImplicitAny`.
-- `npm run test-build` runs `scripts/test-build.sh`, which checks syntax of `build/*.js` and `build/custom/*.js` with `node --check`.
+- `npm run check` runs `check-src` (ESLint on `src/`) and then `check-ts` (TypeScript definition checks).
+- `npm run check-src` runs `eslint src`.
+- `npm run check-ts` runs `scripts/check-ts.sh`, which compiles the `.d.ts` files with `tsc --noImplicitAny`.
+- `npm run check-build` runs `scripts/check-build.sh`, which checks syntax of `build/*.js` and `build/custom/*.js` with `node --check`.
 - There are no unit tests. Verify runtime behavior by loading a build in a browser.
 - Do not claim runtime behavior (rendering, physics, input) is verified unless you ran it in a browser. State what you did not verify.
-- CI (`.github/workflows/nodejs.yml`) only runs `npm ci && npm test`. It does not validate `build/` or runtime behavior.
-- While iterating, run `npx eslint <file>`. Run `npm test` once at the end, since it also compiles the type definitions.
+- CI (`.github/workflows/nodejs.yml`) only runs `npm ci && npm run check`. It does not validate `build/` or runtime behavior.
+- While iterating, run `npx eslint <file>`. Run `npm run check` once at the end, since it also compiles the type definitions.
 - Do not run the `dist` task just to verify a change. It overwrites tracked files in `build/`. Use `npm run build-test` instead.
 
 ## Waiting in browser tests (Playwright etc.)
@@ -108,8 +108,8 @@ Follow `.eslintrc.json` and `.editorconfig`. Key rules:
 1. Read the relevant file in `src/` and its neighbors before editing.
 2. Before choosing any browser API, check the lowest declared browser support in `package.json` (`browserslist`: currently IE 9 and Android 4.4) and note our polyfills in `.eslintrc.json`. Use only features available there, or add a polyfill or guard.
 3. Make the smallest change that solves the problem. Avoid unrelated reformatting.
-4. Run `npx eslint src/path.js` (one file) or `npm run test-src` (all) and fix any lint errors you introduced.
-5. If you changed public API or types, edit `phaser.d.ts` or `pixi.d.ts` to match the JavaScript source. TypeScript syntax must stay within version 1.4.1. Run `npm run test-ts`.
+4. Run `npx eslint src/path.js` (one file) or `npm run check-src` (all) and fix any lint errors you introduced.
+5. If you changed public API or types, edit `phaser.d.ts` or `pixi.d.ts` to match the JavaScript source. TypeScript syntax must stay within version 1.4.1. Run `npm run check-ts`.
 6. If you need a runnable bundle, run `npm run build-test` and use `dist/phaser-test.js`.
 7. Do not edit `docs/`, `build/`, or `dist/` by hand.
 8. Do not delete or rewrite `tasks/manifests/` or `tasks/options/` without understanding the build order they define.

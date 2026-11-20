@@ -29,14 +29,15 @@
     "url": "git+https://github.com/phaserjs/phaser-ce.git"
   },
   "scripts": {
+    "build": "grunt build",
     "build-test": "./scripts/build-test.sh",
+    "check": "npm run check-src && npm run check-ts",
+    "check-build": "./scripts/check-build.sh",
+    "check-dist": "./scripts/check-dist.sh",
+    "check-src": "eslint src",
+    "check-ts": "./scripts/check-ts.sh",
     "check-version": "./scripts/check-version.sh",
     "grunt": "grunt",
-    "test": "npm run test-src && npm run test-ts",
-    "test-build": "./scripts/test-build.sh",
-    "test-dist": "./scripts/test-dist.sh",
-    "test-src": "eslint src",
-    "test-ts": "./scripts/test-ts.sh",
     "tsc": "./node_modules/typescript/bin/tsc"
   },
   "browserslist": [
@@ -96,4 +97,4 @@
       "typescript/pixi.comments.d.ts"
     ]
   }
-}
+

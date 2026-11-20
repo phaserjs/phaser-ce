@@ -11,5 +11,5 @@ env:
   - TERM=dumb
 
 script:
-  - yarn run test
+  - yarn run check
   - yarn run grunt
