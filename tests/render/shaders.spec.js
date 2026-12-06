@@ -105,7 +105,7 @@ forEachMode('Sprite with a filter', async ({ render }) =>
     expectPixel(out.pixels[0], colors.color(0), 'sprite before the filtered sprite');
     expectPixel(out.pixels[1], [ c[2], c[1], c[0] ], 'filtered sprite');
     expectPixel(out.pixels[2], colors.color(2), 'sprite after the filtered sprite');
-}, { knownBug: 'Phaser.Filter renders black and raises GL_INVALID_OPERATION when multiTexture is on (root cause not yet investigated)', bugModes: [ 'webgl-multi' ] });
+});
 
 forEachMode('Group with a filter, between sprites', async ({ render }) =>
 {
@@ -138,7 +138,7 @@ forEachMode('Group with a filter, between sprites', async ({ render }) =>
     expectPixel(out.pixels[1], [ c1[2], c1[1], c1[0] ], 'first filtered child');
     expectPixel(out.pixels[2], [ c2[2], c2[1], c2[0] ], 'second filtered child');
     expectPixel(out.pixels[3], colors.color(3), 'sprite after the group');
-}, { knownBug: 'Phaser.Filter renders black and raises GL_INVALID_OPERATION when multiTexture is on (root cause not yet investigated)', bugModes: [ 'webgl-multi' ] });
+});
 
 forEachMode('two filters applied in order', async ({ render }) =>
 {
@@ -164,7 +164,7 @@ forEachMode('two filters applied in order', async ({ render }) =>
 
     expectPixel(out.pixels[0], colors.color(0), 'twice-filtered sprite');
     expectPixel(out.pixels[1], colors.color(1), 'sprite next to it');
-}, { knownBug: 'Phaser.Filter renders black and raises GL_INVALID_OPERATION when multiTexture is on (root cause not yet investigated)', bugModes: [ 'webgl-multi' ] });
+});
 
 forEachMode('world filter', async ({ render }) =>
 {
@@ -191,4 +191,4 @@ forEachMode('world filter', async ({ render }) =>
 
     expectPixel(out.pixels[0], [ c0[2], c0[1], c0[0] ], 'first sprite');
     expectPixel(out.pixels[1], [ c1[2], c1[1], c1[0] ], 'second sprite');
-}, { knownBug: 'Phaser.Filter renders black and raises GL_INVALID_OPERATION when multiTexture is on (root cause not yet investigated)', bugModes: [ 'webgl-multi' ] });
+});

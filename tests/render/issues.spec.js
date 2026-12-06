@@ -65,7 +65,7 @@ forEachMode('#211: a filtered sprite does not hide sprites with prioritized text
     expectPixel(out.pixels[1], colors.color(1), 'second sprite');
     expectPixel(out.pixels[2], colors.color(2), 'filtered sprite');
     expectPixel(out.pixels[3], colors.color(3), 'last sprite');
-}, { knownBug: GITHUB + '211 (Phaser.Filter fails when multiTexture is on)', bugModes: [ 'webgl-multi' ] });
+});
 
 forEachMode('#211: sprites drawn before a filtered sprite keep their prioritized texture', async ({ render }) =>
 {
@@ -94,7 +94,7 @@ forEachMode('#211: sprites drawn before a filtered sprite keep their prioritized
     expectPixel(out.pixels[0], colors.color(0), 'first sprite');
     expectPixel(out.pixels[1], colors.color(1), 'second sprite');
     expectPixel(out.pixels[2], colors.color(2), 'filtered sprite');
-}, { knownBug: GITHUB + '211 (Phaser.Filter fails when multiTexture is on)', bugModes: [ 'webgl-multi' ] });
+});
 
 /* --- #226 ---------------------------------------------------------------------------------------------------- */
 
@@ -255,7 +255,7 @@ forEachMode('#230: a filtered parent still renders its children', async ({ rende
 
     expectPixel(out.pixels[0], colors.color(0), 'filtered parent');
     expectPixel(out.pixels[1], colors.color(1), 'child of the filtered parent');
-}, { knownBug: GITHUB + '230 (Phaser.Filter fails when multiTexture is on)', bugModes: [ 'webgl-multi' ] });
+});
 
 /* --- #251 ---------------------------------------------------------------------------------------------------- */
 

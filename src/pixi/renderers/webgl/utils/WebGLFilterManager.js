@@ -90,6 +90,8 @@ PIXI.WebGLFilterManager.prototype.pushFilter = function (filterBlock)
     this.offsetX += filterBlock._filterArea.x;
     this.offsetY += filterBlock._filterArea.y;
 
+    gl.activeTexture(gl.TEXTURE0);
+
     var texture = this.texturePool.pop();
     if(!texture)
     {
@@ -100,7 +102,11 @@ PIXI.WebGLFilterManager.prototype.pushFilter = function (filterBlock)
         texture.resize(this.width * this.renderSession.resolution, this.height * this.renderSession.resolution);
     }
 
-    gl.bindTexture(gl.TEXTURE_2D, texture.texture);
+    /*
+     * The texture is about to be the render target, so it must not stay bound to a texture unit. The sprite shaders
+     * sample every unit, and a bound render target makes the draw a feedback loop (GL_INVALID_OPERATION).
+     */
+    gl.bindTexture(gl.TEXTURE_2D, null);
     PIXI.WebGLRenderer.clearTextureArray();
 
     var filterArea = filterBlock._filterArea;

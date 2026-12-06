@@ -116,4 +116,4 @@ forEachMode('Group with both a mask and a filter (#173)', async ({ render }) =>
     expectPixel(out.pixels[0], [ c[2], c[1], c[0] ], 'child inside the mask is filtered');
     expectPixel(out.pixels[1], BLACK, 'child outside the mask is hidden');
     expectPixel(out.pixels[2], colors.color(0), 'sprite after the group');
-}, { knownBug: 'https://github.com/phaserjs/phaser-ce/issues/173 (a filter on a masked Group breaks the mask)' });
+});
