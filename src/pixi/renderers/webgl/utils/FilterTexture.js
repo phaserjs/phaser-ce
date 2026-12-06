@@ -48,6 +48,14 @@ function _CreateFramebuffer (gl, width, height, scaleMode, textureUnit)
     {
         console.error('Incomplete GL framebuffer. ', _fbErrors[fbStatus]);
     }
+
+    /*
+     * Leave the unit empty. A texture that stays bound while it is also the render target is a feedback loop,
+     * and the sprite batches must not assume this unit still holds what they bound last.
+     */
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    PIXI.WebGLRenderer.clearTextureArray();
+
     framebuffer.width = width;
     framebuffer.height = height;
     framebuffer.targetTexture = colorBuffer;
@@ -122,6 +130,7 @@ PIXI.FilterTexture.prototype.resize = function (width, height)
 
     var gl = this.gl;
     gl.bindTexture(gl.TEXTURE_2D, this.texture);
+    PIXI.WebGLRenderer.clearTextureArray();
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width , height , 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
 
     // update the stencil buffer width and height

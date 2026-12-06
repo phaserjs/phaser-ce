@@ -100,7 +100,7 @@ forEachMode('a dirty texture that is not first in its batch is re-uploaded', asy
 
     expectPixel(out.pixels[0], colors.color(0), 'unchanged texture');
     expectPixel(out.pixels[1], [ 10, 20, 250 ], 'texture changed after upload');
-}, { knownBug: 'WebGLSpriteBatch#renderBatch only checks the first texture of each batch for _dirty (PRs #761 and #770)', bugModes: [ 'webgl-multi' ] });
+});
 
 forEachMode('a dirty texture that is first in its batch is re-uploaded', async ({ render }) =>
 {
@@ -166,7 +166,7 @@ forEachMode('a RenderTexture that is redrawn after first use', async ({ render }
 
     expectPixel(out.pixels[0], colors.color(1), 'RenderTexture after redraw');
     expectPixel(out.pixels[1], colors.color(1), 'sprite next to it');
-}, { knownBug: 'RenderTexture drawn with multiTexture raises GL_INVALID_OPERATION and shows black (root cause not yet investigated; see issue #251)', bugModes: [ 'webgl-multi' ] });
+});
 
 forEachMode('a RenderTexture drawn before its first render', async ({ render }) =>
 {
@@ -190,7 +190,7 @@ forEachMode('a RenderTexture drawn before its first render', async ({ render }) 
 
     expectPixel(out.pixels[0], colors.color(0), 'RenderTexture');
     expectPixel(out.pixels[1], colors.color(1), 'sprite next to it');
-}, { knownBug: 'RenderTexture drawn with multiTexture raises GL_INVALID_OPERATION and shows black (root cause not yet investigated; see issue #251)', bugModes: [ 'webgl-multi' ] });
+});
 
 /* Phaser.Utils.Debug draws through an Image whose BitmapData texture changes every time debug output is drawn. */
 forEachMode('game.debug output is shown and refreshed', async ({ render }) =>
@@ -227,4 +227,4 @@ forEachMode('game.debug output is shown and refreshed', async ({ render }) =>
     expectPixel(out.pixels[0], colors.color(0), 'sprite 0');
     expectPixel(out.pixels[1], colors.color(1), 'sprite 1');
     expectPixel(out.pixels[2], [ 0, 255, 0 ], 'debug rectangle');
-}, { knownBug: 'game.debug image renders the wrong texture in multi-texture mode (https://github.com/phaserjs/phaser-ce/issues/231, #232)', bugModes: [ 'webgl-multi' ] });
+});

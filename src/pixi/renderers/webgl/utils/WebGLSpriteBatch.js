@@ -150,6 +150,19 @@ PIXI.WebGLSpriteBatch = function (game)
      * @type Phaser.Filter
      */
     this.defaultShader = null;
+
+    /*
+     * Choose the single-texture or multi-texture implementation once, here, instead of checking
+     * PIXI._enableMultiTextureToggle on every call. The prototype methods are the single-texture
+     * implementations; the *Multi variants replace them on the instance.
+     */
+    if (PIXI._enableMultiTextureToggle)
+    {
+        this.render = this.renderMulti;
+        this.renderTilingSprite = this.renderTilingSpriteMulti;
+        this.flush = this.flushMulti;
+        this.createDefaultShader = this.createDefaultShaderMulti;
+    }
 };
 
 /**
@@ -160,48 +173,8 @@ PIXI.WebGLSpriteBatch.prototype.setContext = function (gl)
 {
     this.MAX_TEXTURES = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS);
     this.gl = gl;
-    if (PIXI._enableMultiTextureToggle)
-    {
-        var dynamicIfs = '\tif (vTextureIndex == 0.0) {gl_FragColor = texture2D(uSamplerArray[0], vTextureCoord) * vColor;return;}\n';
-        for (var index = 1; index < this.MAX_TEXTURES; ++index)
-        {
-            dynamicIfs += '\tif (vTextureIndex == ' +
-                index + '.0) {gl_FragColor = texture2D(uSamplerArray[' +
-                index + '], vTextureCoord) * vColor;return;}\n';
-        }
-        this.defaultShader = new Phaser.Filter(
-            this.game,
-            undefined,
-            [
-                '//WebGLSpriteBatch Fragment Shader.',
-                'precision lowp float;',
-                'varying vec2 vTextureCoord;',
-                'varying vec4 vColor;',
-                'varying float vTextureIndex;',
-                'uniform sampler2D uSamplerArray[' + this.MAX_TEXTURES + '];',
-                'void main(void) {',
-                dynamicIfs,
-                '\tgl_FragColor = texture2D(uSamplerArray[0], vTextureCoord) * vColor;',
-                '}'
-            ]);
-    }
-    else
-    {
-        this.defaultShader = new Phaser.Filter(
-            this.game,
-            undefined,
-            [
-                '//WebGLSpriteBatch Fragment Shader.',
-                'precision lowp float;',
-                'varying vec2 vTextureCoord;',
-                'varying vec4 vColor;',
-                'varying float vTextureIndex;',
-                'uniform sampler2D uSampler;',
-                'void main(void) {',
-                '   gl_FragColor = texture2D(uSampler, vTextureCoord) * vColor;',
-                '}'
-            ]);
-    }
+
+    this.defaultShader = this.createDefaultShader();
 
     // create a couple of buffers
     this.vertexBuffer = gl.createBuffer();
@@ -225,6 +198,59 @@ PIXI.WebGLSpriteBatch.prototype.setContext = function (gl)
     shader.init();
 
     this.defaultShader.shaders[gl.id] = shader;
+};
+
+/**
+ * Creates the default Filter for single-texture rendering.
+ *
+ * @method PIXI.WebGLSpriteBatch#createDefaultShader
+ * @private
+ * @return {Phaser.Filter}
+ */
+PIXI.WebGLSpriteBatch.prototype.createDefaultShader = function ()
+{
+    return new Phaser.Filter(
+        this.game,
+        undefined,
+        [
+            '//WebGLSpriteBatch Fragment Shader.',
+            'precision lowp float;',
+            'varying vec2 vTextureCoord;',
+            'varying vec4 vColor;',
+            'varying float vTextureIndex;',
+            'uniform sampler2D uSampler;',
+            'void main(void) {',
+            '   gl_FragColor = texture2D(uSampler, vTextureCoord) * vColor;',
+            '}'
+        ]);
+};
+
+/**
+ * Creates the default Filter for multi-texture rendering.
+ *
+ * @method PIXI.WebGLSpriteBatch#createDefaultShaderMulti
+ * @private
+ * @return {Phaser.Filter}
+ */
+PIXI.WebGLSpriteBatch.prototype.createDefaultShaderMulti = function ()
+{
+    var dynamicIfs = PIXI.buildMultiTextureIfs(this.MAX_TEXTURES, ' * vColor');
+
+    return new Phaser.Filter(
+        this.game,
+        undefined,
+        [
+            '//WebGLSpriteBatch Fragment Shader.',
+            'precision lowp float;',
+            'varying vec2 vTextureCoord;',
+            'varying vec4 vColor;',
+            'varying float vTextureIndex;',
+            'uniform sampler2D uSamplerArray[' + this.MAX_TEXTURES + '];',
+            'void main(void) {',
+            dynamicIfs,
+            '\tgl_FragColor = texture2D(uSamplerArray[0], vTextureCoord) * vColor;',
+            '}'
+        ]);
 };
 
 /**
@@ -254,20 +280,78 @@ PIXI.WebGLSpriteBatch.prototype.end = function ()
  */
 PIXI.WebGLSpriteBatch.prototype.render = function (sprite, matrix)
 {
-    var texture = sprite.texture;
+    this._pushSprite(sprite, matrix, 0);
+};
 
-    if (PIXI._enableMultiTextureToggle)
+/**
+ * Multi-texture version of {@link PIXI.WebGLSpriteBatch#render}. Binds the sprite's texture to its own texture unit,
+ * so sprites with different textures can share a draw call.
+ *
+ * @method PIXI.WebGLSpriteBatch#renderMulti
+ * @param sprite {Sprite} the sprite to render when using this spritebatch
+ * @param {Matrix} [matrix] - Optional matrix. If provided the Display Object will be rendered using this matrix, otherwise it will use its worldTransform.
+ */
+PIXI.WebGLSpriteBatch.prototype.renderMulti = function (sprite, matrix)
+{
+    var baseTexture = sprite.texture.baseTexture;
+    var gl = this.gl;
+
+    if ((PIXI.WebGLRenderer.textureArray[baseTexture.textureIndex] != baseTexture || // eslint-disable-line eqeqeq
+        baseTexture._dirty[gl.id]) && !this._bindTextureMulti(baseTexture))
     {
-        var baseTexture = texture.baseTexture;
-        var gl = this.gl;
-        if (PIXI.WebGLRenderer.textureArray[baseTexture.textureIndex] != baseTexture) // eslint-disable-line eqeqeq
+        //  The texture cannot be drawn yet
+        return;
+    }
+
+    this._pushSprite(sprite, matrix, baseTexture.textureIndex);
+};
+
+/**
+ * Flushes the batch, then binds a base texture to its own texture unit, uploading it first if it has not been
+ * uploaded yet or has changed. Any sprites already in the batch are drawn before the unit changes.
+ *
+ * @method PIXI.WebGLSpriteBatch#_bindTextureMulti
+ * @private
+ * @param baseTexture {BaseTexture}
+ * @return {boolean} True if the texture is bound, otherwise false.
+ */
+PIXI.WebGLSpriteBatch.prototype._bindTextureMulti = function (baseTexture)
+{
+    var gl = this.gl;
+
+    this.flush();
+
+    if (baseTexture._dirty[gl.id] || !baseTexture._glTextures[gl.id])
+    {
+        //  The upload binds the texture to its unit
+        if (!this.renderSession.renderer.updateTexture(baseTexture))
         {
-            this.flush();
-            gl.activeTexture(gl.TEXTURE0 + baseTexture.textureIndex);
-            gl.bindTexture(gl.TEXTURE_2D, baseTexture._glTextures[gl.id]);
-            PIXI.WebGLRenderer.textureArray[baseTexture.textureIndex] = baseTexture;
+            return false;
         }
     }
+    else
+    {
+        gl.activeTexture(gl.TEXTURE0 + baseTexture.textureIndex);
+        gl.bindTexture(gl.TEXTURE_2D, baseTexture._glTextures[gl.id]);
+    }
+
+    PIXI.WebGLRenderer.textureArray[baseTexture.textureIndex] = baseTexture;
+
+    return true;
+};
+
+/**
+ * Adds a sprite to the batch, flushing first if the batch is full.
+ *
+ * @method PIXI.WebGLSpriteBatch#_pushSprite
+ * @private
+ * @param sprite {Sprite} the sprite to render when using this spritebatch
+ * @param {Matrix} [matrix] - Optional matrix. If provided the Display Object will be rendered using this matrix, otherwise it will use its worldTransform.
+ * @param {number} textureIndex - The texture unit written to each vertex.
+ */
+PIXI.WebGLSpriteBatch.prototype._pushSprite = function (sprite, matrix, textureIndex)
+{
+    var texture = sprite.texture;
 
     //  They provided an alternative rendering matrix, so use it
     var wt = sprite.worldTransform;
@@ -320,7 +404,6 @@ PIXI.WebGLSpriteBatch.prototype.render = function (sprite, matrix)
 
     var i = this.currentBatchSize * this.vertexSize;
     var resolution = texture.baseTexture.resolution;
-    var textureIndex = texture.baseTexture.textureIndex;
 
     var a = wt.a / resolution;
     var b = wt.b / resolution;
@@ -441,21 +524,41 @@ PIXI.WebGLSpriteBatch.prototype.render = function (sprite, matrix)
  */
 PIXI.WebGLSpriteBatch.prototype.renderTilingSprite = function (sprite)
 {
-    var texture = sprite.tilingTexture;
-    var textureIndex = sprite.texture.baseTexture.textureIndex;
+    this._pushTilingSprite(sprite, 0);
+};
 
-    if (PIXI._enableMultiTextureToggle)
+/**
+ * Multi-texture version of {@link PIXI.WebGLSpriteBatch#renderTilingSprite}.
+ *
+ * @method PIXI.WebGLSpriteBatch#renderTilingSpriteMulti
+ * @param sprite {TilingSprite} the sprite to render
+ */
+PIXI.WebGLSpriteBatch.prototype.renderTilingSpriteMulti = function (sprite)
+{
+    var textureIndex = sprite.texture.baseTexture.textureIndex;
+    var baseTexture = sprite.tilingTexture.baseTexture;
+    var gl = this.gl;
+
+    if ((PIXI.WebGLRenderer.textureArray[textureIndex] != baseTexture || // eslint-disable-line eqeqeq
+        baseTexture._dirty[gl.id]) && !this._bindTextureMulti(baseTexture))
     {
-        var baseTexture = texture.baseTexture;
-        var gl = this.gl;
-        if (PIXI.WebGLRenderer.textureArray[textureIndex] != baseTexture) // eslint-disable-line eqeqeq
-        {
-            this.flush();
-            gl.activeTexture(gl.TEXTURE0 + textureIndex);
-            gl.bindTexture(gl.TEXTURE_2D, baseTexture._glTextures[gl.id]);
-            PIXI.WebGLRenderer.textureArray[textureIndex] = baseTexture;
-        }
+        return;
     }
+
+    this._pushTilingSprite(sprite, textureIndex);
+};
+
+/**
+ * Adds a TilingSprite to the batch, flushing first if the batch is full.
+ *
+ * @method PIXI.WebGLSpriteBatch#_pushTilingSprite
+ * @private
+ * @param sprite {TilingSprite} the sprite to render
+ * @param {number} textureIndex - The texture unit written to each vertex.
+ */
+PIXI.WebGLSpriteBatch.prototype._pushTilingSprite = function (sprite, textureIndex)
+{
+    var texture = sprite.tilingTexture;
 
     // check texture..
     if (this.currentBatchSize >= this.size)
@@ -611,45 +714,7 @@ PIXI.WebGLSpriteBatch.prototype.flush = function ()
         return;
     }
 
-    var gl = this.gl;
-    var shader;
-
-    if (this.dirty)
-    {
-        this.dirty = false;
-
-        shader = this.defaultShader.shaders[gl.id];
-
-        // bind the main texture
-        gl.activeTexture(gl.TEXTURE0);
-
-        // bind the buffers
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
-        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indexBuffer);
-
-        // this is the same for each shader?
-        var stride = this.vertexSize;
-        gl.vertexAttribPointer(shader.aVertexPosition, 2, gl.FLOAT, false, stride, 0);
-        gl.vertexAttribPointer(shader.aTextureCoord, 2, gl.FLOAT, false, stride, 8);
-
-        // color attributes will be interpreted as unsigned bytes and normalized
-        gl.vertexAttribPointer(shader.colorAttribute, 4, gl.UNSIGNED_BYTE, true, stride, 16);
-
-        // Texture index
-        gl.vertexAttribPointer(shader.aTextureIndex, 1, gl.FLOAT, false, stride, 20);
-    }
-
-    // upload the verts to the buffer
-    if (this.currentBatchSize > (this.size * 0.5))
-    {
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.vertices);
-    }
-    else
-    {
-        gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
-        var view = this.positions.subarray(0, this.currentBatchSize * this.vertexSize);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, view);
-    }
+    this._uploadBatch();
 
     var nextTexture, nextBlendMode, nextShader;
     var batchSize = 0;
@@ -689,12 +754,8 @@ PIXI.WebGLSpriteBatch.prototype.flush = function ()
             skip = false;
         }
 
-        // if multi-texture batching disabled we always render the batch upon switching textures
-        var multiTextureBatchingEnabled = PIXI._enableMultiTextureToggle;
-        var baseTextureChanged = currentBaseTexture !== nextTexture;
-        if ((!multiTextureBatchingEnabled && baseTextureChanged && !skip) ||
-            blendSwap ||
-            shaderSwap)
+        // with a single texture unit we always render the batch upon switching textures
+        if ((currentBaseTexture !== nextTexture && !skip) || blendSwap || shaderSwap)
         {
             this.renderBatch(currentBaseTexture, batchSize, start);
 
@@ -711,40 +772,7 @@ PIXI.WebGLSpriteBatch.prototype.flush = function ()
             if (shaderSwap)
             {
                 currentShader = nextShader;
-
-                shader = currentShader.shaders[gl.id];
-
-                if (!shader)
-                {
-                    shader = new PIXI.PixiShader(gl);
-
-                    shader.fragmentSrc = currentShader.fragmentSrc;
-                    shader.uniforms = currentShader.uniforms;
-                    shader.init();
-
-                    currentShader.shaders[gl.id] = shader;
-                }
-
-                // set shader function???
-                this.renderSession.shaderManager.setShader(shader);
-
-                if (shader.dirty)
-                {
-                    shader.syncUniforms();
-                }
-
-                /*
-                 * both these only need to be set if they are changing..
-                 * set the projection
-                 */
-                var projection = this.renderSession.projection;
-                gl.uniform2f(shader.projectionVector, projection.x, projection.y);
-
-                // TODO - this is temporary!
-                var offsetVector = this.renderSession.offset;
-                gl.uniform2f(shader.offsetVector, offsetVector.x, offsetVector.y);
-
-                // set the pointers
+                this._setBatchShader(currentShader);
             }
         }
 
@@ -755,6 +783,164 @@ PIXI.WebGLSpriteBatch.prototype.flush = function ()
 
     // then reset the batch!
     this.currentBatchSize = 0;
+};
+
+/**
+ * Multi-texture version of {@link PIXI.WebGLSpriteBatch#flush}. Sprites with different textures stay in the same
+ * draw call: the batch only splits when the blend mode or shader changes.
+ *
+ * @method PIXI.WebGLSpriteBatch#flushMulti
+ */
+PIXI.WebGLSpriteBatch.prototype.flushMulti = function ()
+{
+    // If the batch is length 0 then return as there is nothing to draw
+    if (this.currentBatchSize === 0)
+    {
+        return;
+    }
+
+    this._uploadBatch();
+
+    var nextBlendMode, nextShader;
+    var batchSize = 0;
+    var start = 0;
+
+    var currentBlendMode = this.renderSession.blendModeManager.currentBlendMode;
+    var currentShader = null;
+
+    var blendSwap = false;
+    var shaderSwap = false;
+    var sprite;
+
+    for (var i = 0, j = this.currentBatchSize; i < j; i++)
+    {
+        sprite = this.sprites[i];
+
+        nextBlendMode = sprite.blendMode;
+        nextShader = sprite.shader || this.defaultShader;
+
+        blendSwap = currentBlendMode !== nextBlendMode;
+        shaderSwap = currentShader !== nextShader; // should I use _UIDS???
+
+        if (blendSwap || shaderSwap)
+        {
+            this.renderBatchMulti(batchSize, start);
+
+            start = i;
+            batchSize = 0;
+
+            if (blendSwap)
+            {
+                currentBlendMode = nextBlendMode;
+                this.renderSession.blendModeManager.setBlendMode(currentBlendMode);
+            }
+
+            if (shaderSwap)
+            {
+                currentShader = nextShader;
+                this._setBatchShader(currentShader);
+            }
+        }
+
+        batchSize++;
+    }
+
+    this.renderBatchMulti(batchSize, start);
+
+    // then reset the batch!
+    this.currentBatchSize = 0;
+};
+
+/**
+ * Makes the given Filter's shader the active shader, creating it if needed, and sets the projection and offset.
+ *
+ * @method PIXI.WebGLSpriteBatch#_setBatchShader
+ * @private
+ * @param currentShader {Phaser.Filter}
+ */
+PIXI.WebGLSpriteBatch.prototype._setBatchShader = function (currentShader)
+{
+    var gl = this.gl;
+    var shader = currentShader.shaders[gl.id];
+
+    if (!shader)
+    {
+        shader = new PIXI.PixiShader(gl);
+
+        shader.fragmentSrc = currentShader.fragmentSrc;
+        shader.uniforms = currentShader.uniforms;
+        shader.init();
+
+        currentShader.shaders[gl.id] = shader;
+    }
+
+    // set shader function???
+    this.renderSession.shaderManager.setShader(shader);
+
+    if (shader.dirty)
+    {
+        shader.syncUniforms();
+    }
+
+    /*
+     * both these only need to be set if they are changing..
+     * set the projection
+     */
+    var projection = this.renderSession.projection;
+    gl.uniform2f(shader.projectionVector, projection.x, projection.y);
+
+    // TODO - this is temporary!
+    var offsetVector = this.renderSession.offset;
+    gl.uniform2f(shader.offsetVector, offsetVector.x, offsetVector.y);
+};
+
+/**
+ * Sets up the buffers and vertex attributes if needed, and uploads the batched vertices.
+ *
+ * @method PIXI.WebGLSpriteBatch#_uploadBatch
+ * @private
+ */
+PIXI.WebGLSpriteBatch.prototype._uploadBatch = function ()
+{
+    var gl = this.gl;
+    var shader;
+
+    if (this.dirty)
+    {
+        this.dirty = false;
+
+        shader = this.defaultShader.shaders[gl.id];
+
+        // bind the main texture
+        gl.activeTexture(gl.TEXTURE0);
+
+        // bind the buffers
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.indexBuffer);
+
+        // this is the same for each shader?
+        var stride = this.vertexSize;
+        gl.vertexAttribPointer(shader.aVertexPosition, 2, gl.FLOAT, false, stride, 0);
+        gl.vertexAttribPointer(shader.aTextureCoord, 2, gl.FLOAT, false, stride, 8);
+
+        // color attributes will be interpreted as unsigned bytes and normalized
+        gl.vertexAttribPointer(shader.colorAttribute, 4, gl.UNSIGNED_BYTE, true, stride, 16);
+
+        // Texture index
+        gl.vertexAttribPointer(shader.aTextureIndex, 1, gl.FLOAT, false, stride, 20);
+    }
+
+    // upload the verts to the buffer
+    if (this.currentBatchSize > (this.size * 0.5))
+    {
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.vertices);
+    }
+    else
+    {
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.vertexBuffer);
+        var view = this.positions.subarray(0, this.currentBatchSize * this.vertexSize);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, view);
+    }
 };
 
 /**
@@ -787,6 +973,27 @@ PIXI.WebGLSpriteBatch.prototype.renderBatch = function (texture, size, startInde
     }
 
     gl.drawElements(gl.TRIANGLES, size * 6, gl.UNSIGNED_SHORT, startIndex * 6 * 2);
+
+    // increment the draw count
+    this.renderSession.drawCount++;
+};
+
+/**
+ * Multi-texture version of {@link PIXI.WebGLSpriteBatch#renderBatch}. Every sprite's texture is already bound to its
+ * own texture unit and uploaded when the sprite is added to the batch, so this only draws.
+ *
+ * @method PIXI.WebGLSpriteBatch#renderBatchMulti
+ * @param size {Number}
+ * @param startIndex {Number}
+ */
+PIXI.WebGLSpriteBatch.prototype.renderBatchMulti = function (size, startIndex)
+{
+    if (size === 0)
+    {
+        return;
+    }
+
+    this.gl.drawElements(this.gl.TRIANGLES, size * 6, this.gl.UNSIGNED_SHORT, startIndex * 6 * 2);
 
     // increment the draw count
     this.renderSession.drawCount++;

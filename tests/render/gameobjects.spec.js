@@ -334,6 +334,30 @@ forEachMode('SpriteBatch', async ({ render }) =>
     expectPixel(out.pixels[2], colors.color(1), 'sprite after the batch');
 });
 
+forEachMode('SpriteBatch with children that use different textures', async ({ render }) =>
+{
+    const out = await render({
+        width: 48,
+        height: 16,
+        frames: FRAMES,
+        scene: (game, T) =>
+        {
+            const keys = T.textures(game, 3, 16);
+
+            const batch = game.add.spriteBatch();
+
+            batch.create(0, 0, keys[0]);
+            batch.create(16, 0, keys[1]);
+            batch.create(32, 0, keys[2]);
+        },
+        probes: [ [ 8, 8 ], [ 24, 8 ], [ 40, 8 ] ]
+    });
+
+    expectPixel(out.pixels[0], colors.color(0), 'first child');
+    expectPixel(out.pixels[1], colors.color(1), 'second child');
+    expectPixel(out.pixels[2], colors.color(2), 'third child');
+});
+
 forEachMode('Group: nesting, alpha and tint', async ({ render }) =>
 {
     const out = await render({

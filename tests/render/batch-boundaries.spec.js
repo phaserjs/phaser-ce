@@ -154,7 +154,7 @@ forEachMode('blend mode changes between sprites sharing a batch', async ({ rende
     expectPixel(out.pixels[2], b, 'additive over black');
     expectPixel(out.pixels[3], a, 'normal after additive');
     expectPixel(out.pixels[4], BLACK, 'empty');
-}, { knownBug: 'renderBatch rebinds the active texture unit to the first texture of each sub-batch (https://github.com/phaserjs/phaser-ce/issues/231, PRs #761 and #770)', bugModes: [ 'webgl-multi' ] });
+});
 
 forEachMode('a sprite with its own shader between two default-shader sprites', async ({ render }) =>
 {

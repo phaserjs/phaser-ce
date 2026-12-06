@@ -435,6 +435,9 @@ declare module PIXI {
 
     }
 
+    export function buildMultiTextureIfs(maxTextures: number, colorSuffix?: string): string;
+    export function bindMultiTextureSamplers(gl: WebGLRenderingContext, location: WebGLUniformLocation, maxTextures: number): void;
+
     export class PixiShader implements IPixiShader {
 
         constructor(gl: WebGLRenderingContext);
@@ -470,6 +473,7 @@ declare module PIXI {
 
         destroy(): void;
         init(): void;
+        initMulti(): void;
 
     }
 
@@ -509,6 +513,7 @@ declare module PIXI {
 
         destroy(): void;
         init(): void;
+        initMulti(): void;
 
     }
 
@@ -734,7 +739,9 @@ declare module PIXI {
         destroy(removeView?: boolean): void;
         flush(): void;
         render(spriteBatch: SpriteBatch): void;
+        renderMulti(spriteBatch: SpriteBatch): void;
         renderSprite(sprite: Sprite): void;
+        renderSpriteMulti(sprite: Sprite): void;
         setContext(gl: WebGLRenderingContext): void;
         start(): void;
         stop(): void;
@@ -811,6 +818,7 @@ declare module PIXI {
     export class WebGLRenderer implements PixiRenderer {
 
         static createWebGLTexture(texture: Texture, gl: WebGLRenderingContext): void;
+        static clearTextureArray(): void;
 
         constructor(game: Phaser.Game);
 
@@ -841,6 +849,7 @@ declare module PIXI {
         renderDisplayObject(displayObject: DisplayObject, projection: Point, buffer: WebGLBuffer): void;
         resize(width: number, height: number): void;
         updateTexture(texture: Texture): void;
+        bindTextureUnit0(texture: Texture): void;
         destroy(): void;
         mapBlendModes(): void;
         setTexturePriority(textureNameCollection: string[]): string[];
@@ -898,9 +907,13 @@ declare module PIXI {
         destroy(): void;
         end(): void;
         flush(shader?: IPixiShader): void;
+        flushMulti(): void;
         render(sprite: Sprite): void;
+        renderMulti(sprite: Sprite): void;
         renderBatch(texture: Texture, size: number, startIndex: number): void;
+        renderBatchMulti(size: number, startIndex: number): void;
         renderTilingSprite(sprite: TilingSprite): void;
+        renderTilingSpriteMulti(sprite: TilingSprite): void;
         setBlendMode(blendMode: blendModes): void;
         setContext(gl: WebGLRenderingContext): void;
         start(): void;

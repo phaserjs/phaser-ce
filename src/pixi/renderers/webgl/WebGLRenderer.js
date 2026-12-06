@@ -491,6 +491,57 @@ PIXI.WebGLRenderer.prototype.resize = function (width, height)
 };
 
 /**
+ * Creates the GL texture for a base texture if needed, and binds it to its texture unit ready for upload.
+ * The sprite batches are told to rebind that unit, as it no longer holds the texture they last bound.
+ *
+ * @method PIXI.WebGLRenderer#_bindForUpload
+ * @private
+ * @param texture {Texture} the base texture about to be uploaded
+ */
+PIXI.WebGLRenderer.prototype._bindForUpload = function (texture)
+{
+    var gl = this.gl;
+
+    if (!texture._glTextures[gl.id])
+    {
+        texture._glTextures[gl.id] = gl.createTexture();
+    }
+
+    gl.activeTexture(gl.TEXTURE0 + texture.textureIndex);
+    gl.bindTexture(gl.TEXTURE_2D, texture._glTextures[gl.id]);
+
+    if (PIXI.WebGLRenderer.textureArray[texture.textureIndex] !== texture)
+    {
+        PIXI.WebGLRenderer.textureArray[texture.textureIndex] = null;
+    }
+};
+
+/**
+ * Binds a base texture to texture unit 0 for display objects that draw outside the sprite batch, such as a Rope
+ * or a Creature. The texture is uploaded first if it has changed. The texture unit cache used by the multi-texture
+ * sprite batches is kept in sync, so they rebind whatever this replaced.
+ *
+ * @method PIXI.WebGLRenderer#bindTextureUnit0
+ * @param texture {Texture} the base texture to bind
+ */
+PIXI.WebGLRenderer.prototype.bindTextureUnit0 = function (texture)
+{
+    var gl = this.gl;
+
+    gl.activeTexture(gl.TEXTURE0);
+
+    if (texture._dirty[gl.id])
+    {
+        this.updateTexture(texture);
+    }
+    else
+    {
+        gl.bindTexture(gl.TEXTURE_2D, texture._glTextures[gl.id]);
+        PIXI.WebGLRenderer.textureArray[0] = texture;
+    }
+};
+
+/**
  * Updates and creates a WebGL compressed texture for the renderers context.
  *
  * @method PIXI.WebGLRenderer#updateCompressedTexture
@@ -506,19 +557,7 @@ PIXI.WebGLRenderer.prototype.updateCompressedTexture = function (texture)
     var gl = this.gl;
     var textureMetaData = texture.source;
 
-    if (!texture._glTextures[gl.id])
-    {
-        texture._glTextures[gl.id] = gl.createTexture();
-    }
-    gl.activeTexture(gl.TEXTURE0 + texture.textureIndex);
-
-    gl.bindTexture(gl.TEXTURE_2D, texture._glTextures[gl.id]);
-
-    // make the sprite batches rebind this unit, as it no longer holds the texture they last bound
-    if (PIXI.WebGLRenderer.textureArray[texture.textureIndex] !== texture)
-    {
-        PIXI.WebGLRenderer.textureArray[texture.textureIndex] = null;
-    }
+    this._bindForUpload(texture);
 
     gl.compressedTexImage2D(
         gl.TEXTURE_2D,
@@ -576,19 +615,7 @@ PIXI.WebGLRenderer.prototype.updateTexture = function (texture)
 
     var gl = this.gl;
 
-    if (!texture._glTextures[gl.id])
-    {
-        texture._glTextures[gl.id] = gl.createTexture();
-    }
-    gl.activeTexture(gl.TEXTURE0 + texture.textureIndex);
-
-    gl.bindTexture(gl.TEXTURE_2D, texture._glTextures[gl.id]);
-
-    // make the sprite batches rebind this unit, as it no longer holds the texture they last bound
-    if (PIXI.WebGLRenderer.textureArray[texture.textureIndex] !== texture)
-    {
-        PIXI.WebGLRenderer.textureArray[texture.textureIndex] = null;
-    }
+    this._bindForUpload(texture);
 
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, texture.premultipliedAlpha);
 
@@ -702,3 +729,15 @@ PIXI.enableMultiTexture = function ()
 };
 
 PIXI.WebGLRenderer.textureArray = [];
+
+/**
+ * Forgets which base texture each texture unit holds. Code that binds textures directly, outside the sprite
+ * batches, calls this so the multi-texture sprite batches rebind their textures before drawing.
+ *
+ * @method PIXI.WebGLRenderer.clearTextureArray
+ * @static
+ */
+PIXI.WebGLRenderer.clearTextureArray = function ()
+{
+    PIXI.WebGLRenderer.textureArray.length = 0;
+};

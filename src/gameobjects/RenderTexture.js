@@ -315,6 +315,14 @@ Phaser.RenderTexture.prototype._renderWebGL = function (displayObject, matrix, c
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.textureBuffer.frameBuffer);
 
+    /*
+     * The texture must not stay bound to its unit while it is the render target, as that is a feedback loop.
+     * The sprite batches rebind it the next time it is drawn.
+     */
+    gl.activeTexture(gl.TEXTURE0 + this.baseTexture.textureIndex);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    PIXI.WebGLRenderer.textureArray[this.baseTexture.textureIndex] = null;
+
     if (clear)
     {
         this.textureBuffer.clear();

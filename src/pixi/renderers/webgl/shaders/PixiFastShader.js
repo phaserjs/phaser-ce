@@ -33,13 +33,9 @@ PIXI.PixiFastShader = function (gl)
     {
         var gl = this.gl;
         this.MAX_TEXTURES = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS);
-        var dynamicIfs = '\tif (vTextureIndex == 0.0) { gl_FragColor = texture2D(uSamplerArray[0], vTextureCoord) * vColor;return;}\n';
-        for (var index = 1; index < this.MAX_TEXTURES; ++index)
-        {
-            dynamicIfs += '\tif (vTextureIndex == ' +
-                        index + '.0) { gl_FragColor = texture2D(uSamplerArray[' +
-                        index + '], vTextureCoord) * vColor;return;}\n';
-        }
+        var dynamicIfs = PIXI.buildMultiTextureIfs(this.MAX_TEXTURES, ' * vColor');
+
+        this.init = this.initMulti;
 
         /**
          * The fragment shader.
@@ -152,28 +148,40 @@ PIXI.PixiFastShader.prototype.init = function ()
     gl.useProgram(program);
 
     // get and store the uniforms for the shader
-    this.uSampler = PIXI._enableMultiTextureToggle ?
-        gl.getUniformLocation(program, 'uSamplerArray[0]') :
-        gl.getUniformLocation(program, 'uSampler');
+    this.uSampler = gl.getUniformLocation(program, 'uSampler');
 
-    if (PIXI._enableMultiTextureToggle)
-    {
-        var indices = [];
+    this.initLocations(program);
+};
 
-        // HACK: we bind an empty texture to avoid WebGL warning spam.
-        var tempTexture = gl.createTexture();
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, tempTexture);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
-        for (var i = 0; i < this.MAX_TEXTURES; ++i)
-        {
-            gl.activeTexture(gl.TEXTURE0 + i);
-            gl.bindTexture(gl.TEXTURE_2D, tempTexture);
-            indices.push(i);
-        }
-        gl.activeTexture(gl.TEXTURE0);
-        gl.uniform1iv(this.uSampler, indices);
-    }
+/**
+ * Initialises the shader when multi-texture rendering is enabled. The constructor uses this in place of `init`.
+ *
+ * @method PIXI.PixiFastShader#initMulti
+ */
+PIXI.PixiFastShader.prototype.initMulti = function ()
+{
+    var gl = this.gl;
+    var program = PIXI.compileProgram(gl, this.vertexSrc, this.fragmentSrc);
+
+    gl.useProgram(program);
+
+    // get and store the uniforms for the shader
+    this.uSampler = gl.getUniformLocation(program, 'uSamplerArray[0]');
+
+    PIXI.bindMultiTextureSamplers(gl, this.uSampler, this.MAX_TEXTURES);
+
+    this.initLocations(program);
+};
+
+/**
+ * Looks up the uniform and attribute locations that are common to both texture modes.
+ *
+ * @method PIXI.PixiFastShader#initLocations
+ * @private
+ */
+PIXI.PixiFastShader.prototype.initLocations = function (program)
+{
+    var gl = this.gl;
 
     this.projectionVector = gl.getUniformLocation(program, 'projectionVector');
     this.offsetVector = gl.getUniformLocation(program, 'offsetVector');

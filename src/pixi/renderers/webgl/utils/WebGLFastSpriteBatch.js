@@ -122,6 +122,17 @@ PIXI.WebGLFastSpriteBatch = function (gl)
      */
     this.matrix = null;
 
+    /*
+     * Choose the single-texture or multi-texture implementation once, here, instead of checking
+     * PIXI._enableMultiTextureToggle on every call. The prototype methods are the single-texture
+     * implementations; the *Multi variants replace them on the instance.
+     */
+    if (PIXI._enableMultiTextureToggle)
+    {
+        this.render = this.renderMulti;
+        this.renderSprite = this.renderSpriteMulti;
+    }
+
     this.setContext(gl);
 };
 
@@ -197,6 +208,44 @@ PIXI.WebGLFastSpriteBatch.prototype.render = function (spriteBatch)
         this.renderSession.blendModeManager.setBlendMode(sprite.blendMode);
     }
 
+    var gl = this.gl;
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.currentBaseTexture._glTextures[gl.id]);
+
+    for(var i = 0,j = children.length; i < j; i++)
+    {
+        this.renderSprite(children[i]);
+    }
+
+    this.flush();
+};
+
+/**
+ * Multi-texture version of {@link PIXI.WebGLFastSpriteBatch#render}. Each texture is bound to its own texture unit.
+ *
+ * @method PIXI.WebGLFastSpriteBatch#renderMulti
+ * @param spriteBatch {WebGLSpriteBatch}
+ */
+PIXI.WebGLFastSpriteBatch.prototype.renderMulti = function (spriteBatch)
+{
+    var children = spriteBatch.children;
+    var sprite = children[0];
+
+    // if the uvs have not updated then no point rendering just yet!
+
+    // check texture.
+    if(!sprite.texture._uvs) { return; }
+
+    this.currentBaseTexture = sprite.texture.baseTexture;
+
+    // check blend mode
+    if(sprite.blendMode !== this.renderSession.blendModeManager.currentBlendMode)
+    {
+        this.flush();
+        this.renderSession.blendModeManager.setBlendMode(sprite.blendMode);
+    }
+
     var textureIndex = this.currentBaseTexture.textureIndex;
     var gl = this.gl;
 
@@ -218,23 +267,120 @@ PIXI.WebGLFastSpriteBatch.prototype.render = function (spriteBatch)
  */
 PIXI.WebGLFastSpriteBatch.prototype.renderSprite = function (sprite)
 {
-    var texture = sprite.texture;
-    var baseTexture = texture.baseTexture;
-    var gl = this.gl;
-    var textureIndex = sprite.texture.baseTexture.textureIndex;
+    var baseTexture = sprite.texture.baseTexture;
 
-    if (PIXI.WebGLRenderer.textureArray[textureIndex] != baseTexture && // eslint-disable-line eqeqeq
-        baseTexture._glTextures[gl.id] && !sprite.texture.baseTexture.skipRender)
+    if (this.currentBaseTexture !== baseTexture && !baseTexture.skipRender && this._switchTexture(baseTexture))
     {
-        this.flush();
-        gl.activeTexture(gl.TEXTURE0 + textureIndex);
-        gl.bindTexture(gl.TEXTURE_2D, baseTexture._glTextures[gl.id]);
-        PIXI.WebGLRenderer.textureArray[textureIndex] = baseTexture;
         if(!sprite.texture._uvs) { return; }
     }
 
     if(!sprite.visible) { return; }
 
+    this._pushSprite(sprite, 0);
+};
+
+/**
+ * Flushes the batch and binds a different base texture, uploading it first if it has not been uploaded yet.
+ *
+ * @method PIXI.WebGLFastSpriteBatch#_switchTexture
+ * @private
+ * @param baseTexture {BaseTexture}
+ * @return {boolean} True if the texture is now bound, otherwise false.
+ */
+PIXI.WebGLFastSpriteBatch.prototype._switchTexture = function (baseTexture)
+{
+    var gl = this.gl;
+
+    if (!baseTexture._glTextures[gl.id] && !baseTexture.hasLoaded)
+    {
+        return false;
+    }
+
+    this.flush();
+
+    if (baseTexture._glTextures[gl.id])
+    {
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, baseTexture._glTextures[gl.id]);
+    }
+    else if (!this.renderSession.renderer.updateTexture(baseTexture))
+    {
+        return false;
+    }
+
+    this.currentBaseTexture = baseTexture;
+
+    return true;
+};
+
+/**
+ * Multi-texture version of {@link PIXI.WebGLFastSpriteBatch#renderSprite}.
+ *
+ * @method PIXI.WebGLFastSpriteBatch#renderSpriteMulti
+ * @param sprite {Sprite}
+ */
+PIXI.WebGLFastSpriteBatch.prototype.renderSpriteMulti = function (sprite)
+{
+    var baseTexture = sprite.texture.baseTexture;
+    var textureIndex = baseTexture.textureIndex;
+
+    if (PIXI.WebGLRenderer.textureArray[textureIndex] != baseTexture && // eslint-disable-line eqeqeq
+        !baseTexture.skipRender && this._switchTextureMulti(baseTexture))
+    {
+        if(!sprite.texture._uvs) { return; }
+    }
+
+    if(!sprite.visible) { return; }
+
+    this._pushSprite(sprite, textureIndex);
+};
+
+/**
+ * Multi-texture version of {@link PIXI.WebGLFastSpriteBatch#_switchTexture}. Binds to the texture's own unit.
+ *
+ * @method PIXI.WebGLFastSpriteBatch#_switchTextureMulti
+ * @private
+ * @param baseTexture {BaseTexture}
+ * @return {boolean} True if the texture is now bound, otherwise false.
+ */
+PIXI.WebGLFastSpriteBatch.prototype._switchTextureMulti = function (baseTexture)
+{
+    var gl = this.gl;
+    var textureIndex = baseTexture.textureIndex;
+
+    if (!baseTexture._glTextures[gl.id] && !baseTexture.hasLoaded)
+    {
+        return false;
+    }
+
+    this.flush();
+
+    if (baseTexture._glTextures[gl.id])
+    {
+        gl.activeTexture(gl.TEXTURE0 + textureIndex);
+        gl.bindTexture(gl.TEXTURE_2D, baseTexture._glTextures[gl.id]);
+    }
+    else if (!this.renderSession.renderer.updateTexture(baseTexture))
+    {
+        return false;
+    }
+
+    PIXI.WebGLRenderer.textureArray[textureIndex] = baseTexture;
+    this.currentBaseTexture = baseTexture;
+
+    return true;
+};
+
+/**
+ * Adds a sprite to the batch, flushing afterwards if the batch is full.
+ *
+ * @method PIXI.WebGLFastSpriteBatch#_pushSprite
+ * @private
+ * @param sprite {Sprite}
+ * @param {number} textureIndex - The texture unit written to each vertex.
+ */
+PIXI.WebGLFastSpriteBatch.prototype._pushSprite = function (sprite, textureIndex)
+{
     var uvs,
         vertices = this.vertices,
         width, height, w0, w1, h0, h1, index;
@@ -381,11 +527,11 @@ PIXI.WebGLFastSpriteBatch.prototype.flush = function ()
 
     var gl = this.gl;
 
-    // bind the current texture
-
-    if(!this.currentBaseTexture._glTextures[gl.id])
+    // upload the texture now if it was not uploaded yet, as it is bound to its unit by the upload
+    if (!this.currentBaseTexture._glTextures[gl.id] && !this.renderSession.renderer.updateTexture(this.currentBaseTexture))
     {
-        this.renderSession.renderer.updateTexture(this.currentBaseTexture, gl);
+        // the texture cannot be drawn, so drop the pending sprites rather than keeping them for the next flush
+        this.currentBatchSize = 0;
         return;
     }
 

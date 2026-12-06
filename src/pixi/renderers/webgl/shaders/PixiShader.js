@@ -4,6 +4,60 @@
  */
 
 /**
+ * Builds the GLSL if-chain used by multi-texture fragment shaders to pick a sampler from `uSamplerArray`
+ * using the `vTextureIndex` varying.
+ *
+ * @method PIXI.buildMultiTextureIfs
+ * @static
+ * @param {number} maxTextures - The number of texture units available.
+ * @param {string} [colorSuffix=''] - GLSL appended to each texture lookup, for example ' * vColor'.
+ * @return {string} The GLSL source.
+ */
+PIXI.buildMultiTextureIfs = function (maxTextures, colorSuffix)
+{
+    var suffix = colorSuffix || '';
+    var ifs = '';
+
+    for (var index = 0; index < maxTextures; ++index)
+    {
+        ifs += '\tif (vTextureIndex == ' + index + '.0) { gl_FragColor = texture2D(uSamplerArray[' +
+            index + '], vTextureCoord)' + suffix + ';return;}\n';
+    }
+
+    return ifs;
+};
+
+/**
+ * Points every sampler of a multi-texture shader at its own texture unit. An empty texture is bound to each
+ * unit first, to avoid WebGL warnings about incomplete samplers. The shader program must be in use.
+ *
+ * @method PIXI.bindMultiTextureSamplers
+ * @static
+ * @param {WebGLRenderingContext} gl - The WebGL context.
+ * @param {WebGLUniformLocation} location - The location of `uSamplerArray[0]`.
+ * @param {number} maxTextures - The number of texture units available.
+ */
+PIXI.bindMultiTextureSamplers = function (gl, location, maxTextures)
+{
+    var indices = [];
+
+    var tempTexture = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tempTexture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
+
+    for (var i = 0; i < maxTextures; ++i)
+    {
+        gl.activeTexture(gl.TEXTURE0 + i);
+        gl.bindTexture(gl.TEXTURE_2D, tempTexture);
+        indices.push(i);
+    }
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1iv(location, indices);
+};
+
+/**
  * @class PIXI.PixiShader
  * @constructor
  * @param gl {WebGLContext} the current WebGL drawing context
@@ -76,13 +130,8 @@ PIXI.PixiShader.prototype.initMultitexShader = function ()
 {
     var gl = this.gl;
     this.MAX_TEXTURES = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS);
-    var dynamicIfs = '\tif (vTextureIndex == 0.0) { gl_FragColor = texture2D(uSamplerArray[0], vTextureCoord) * vColor;return;}\n';
-    for (var index = 1; index < this.MAX_TEXTURES; ++index)
-    {
-        dynamicIfs += '\tif (vTextureIndex == ' +
-                    index + '.0) {gl_FragColor = texture2D(uSamplerArray[' +
-                    index + '], vTextureCoord) * vColor;return;}\n';
-    }
+    var dynamicIfs = PIXI.buildMultiTextureIfs(this.MAX_TEXTURES, ' * vColor');
+
     this.fragmentSrc = [
         '// PixiShader Fragment Shader.',
         'precision lowp float;',
@@ -128,21 +177,7 @@ PIXI.PixiShader.prototype.initMultitexShader = function ()
     this.colorAttribute = gl.getAttribLocation(program, 'aColor');
     this.aTextureIndex = gl.getAttribLocation(program, 'aTextureIndex');
 
-    var indices = [];
-
-    // HACK: we bind an empty texture to avoid WebGL warning spam.
-    var tempTexture = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, tempTexture);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
-    for (var i = 0; i < this.MAX_TEXTURES; ++i)
-    {
-        gl.activeTexture(gl.TEXTURE0 + i);
-        gl.bindTexture(gl.TEXTURE_2D, tempTexture);
-        indices.push(i);
-    }
-    gl.activeTexture(gl.TEXTURE0);
-    gl.uniform1iv(this.uSamplerArray, indices);
+    PIXI.bindMultiTextureSamplers(gl, this.uSamplerArray, this.MAX_TEXTURES);
 
     // Begin worst hack eva //
 

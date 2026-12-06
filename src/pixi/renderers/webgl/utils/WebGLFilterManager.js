@@ -101,6 +101,7 @@ PIXI.WebGLFilterManager.prototype.pushFilter = function (filterBlock)
     }
 
     gl.bindTexture(gl.TEXTURE_2D, texture.texture);
+    PIXI.WebGLRenderer.clearTextureArray();
 
     var filterArea = filterBlock._filterArea;
 
@@ -198,6 +199,7 @@ PIXI.WebGLFilterManager.prototype.popFilter = function ()
             // set texture
             gl.activeTexture(gl.TEXTURE0);
             gl.bindTexture(gl.TEXTURE_2D, inputTexture.texture);
+            PIXI.WebGLRenderer.clearTextureArray();
 
             /*
              * draw texture..
@@ -298,6 +300,7 @@ PIXI.WebGLFilterManager.prototype.popFilter = function ()
     // set texture
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, texture.texture);
+    PIXI.WebGLRenderer.clearTextureArray();
 
     if (this.renderSession.stencilManager)
     {
