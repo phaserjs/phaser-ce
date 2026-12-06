@@ -1,10 +1,10 @@
 # Change Log
 
-## Unreleased (Version 2.22.1 or 2.23.0)
+## Unreleased (Version 2.23.0)
 
 ### API Changes
 
-- The WebGL sprite batches and shaders now choose between their single-texture and multi-texture code once, when they are created, instead of checking `multiTexture` throughout. `PIXI.WebGLSpriteBatch` and `PIXI.WebGLFastSpriteBatch` use `renderMulti`, `renderTilingSpriteMulti`, `renderSpriteMulti`, `flushMulti`, and `renderBatchMulti` when multi-texture rendering is on. `PIXI.PixiFastShader` and `PIXI.StripShader` use `initMulti`. The vertex layout is unchanged.
+- The WebGL sprite batches and shaders now choose between their single-texture and multi-texture code once, when they are created, instead of checking `multiTexture` throughout. `PIXI.WebGLSpriteBatch` and `PIXI.WebGLFastSpriteBatch` use `renderMulti()`, `renderTilingSpriteMulti()`, `renderSpriteMulti()`, `flushMulti()`, and `renderBatchMulti()` when multi-texture rendering is on. `PIXI.PixiFastShader` and `PIXI.StripShader` use `initMulti()`. The vertex layout is unchanged.
 - Added `PIXI.buildMultiTextureIfs()` and `PIXI.bindMultiTextureSamplers()`, shared by the multi-texture shaders.
 - Added `PIXI.WebGLRenderer#bindTextureUnit0()` and `PIXI.WebGLRenderer.clearTextureArray()` for code that binds textures outside the sprite batches.
 
@@ -15,11 +15,11 @@
 - `multiTexture: true`: `Phaser.Filter` no longer renders black with `GL_INVALID_OPERATION`. The filter's framebuffer texture was left bound to a texture unit while it was the render target, which the multi-texture sprite shader sampled as a feedback loop.
 - `multiTexture: true`: a texture that changed after it was uploaded (for example a canvas source followed by `baseTexture.dirty()`) is now re-uploaded even when it is not the first texture in its batch.
 - `multiTexture: true`: a batch split by a blend mode change no longer rebinds the first texture of the sub-batch over the texture unit of another texture.
-- `multiTexture: true`: `game.debug` output no longer draws with the wrong texture.
+- `multiTexture: true`: `game.debug` output no longer draws with the wrong texture (#231).
 - `multiTexture: true`: a `Phaser.RenderTexture` that is drawn into no longer stays bound to its own texture unit, which caused `GL_INVALID_OPERATION` and a black texture. Framebuffer textures made for a `Phaser.RenderTexture` or a filter are no longer left bound.
 - `multiTexture: true`: `Phaser.Rope`, `Phaser.Creature`, and filters now tell the sprite batches which textures they bound, so sprites drawn after them no longer sample the wrong texture.
 - `Phaser.Creature` looked up a `uSamplerArray` uniform that its shader does not have when `multiTexture` was on. It now looks up `uSampler` in both modes.
-- `Phaser.SpriteBatch` now uploads a child's texture when it has not been uploaded yet, instead of drawing the child with the first child's texture. `PIXI.WebGLFastSpriteBatch#flush` now draws right after such an upload instead of leaving the sprites for the next frame.
+- `Phaser.SpriteBatch` now uploads a child's texture when it has not been uploaded yet, instead of drawing the child with the first child's texture. `PIXI.WebGLFastSpriteBatch#flush()` now draws right after such an upload instead of leaving the sprites for the next frame.
 - A `Phaser.Rope` drawn before any sprite no longer raises `GL_INVALID_OPERATION`. `PIXI.StripShader` no longer enables the `aTextureIndex` attribute, which had no buffer.
 
 ## Version 2.22.0 - 19 November 2026
