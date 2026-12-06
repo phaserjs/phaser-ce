@@ -12,8 +12,6 @@ const { forEachMode, expectPixel, expect, colors } = require('./helpers');
 
 const FRAMES = 3;
 
-const GITHUB = 'https://github.com/phaserjs/phaser-ce/issues/';
-
 /* Browser console messages that report a rendering problem. (Chrome also logs "GPU stall due to ReadPixels" for our own pixel reads.) */
 function glProblems (messages)
 {
@@ -185,7 +183,7 @@ forEachMode('#230: sprite.shader replaces the output of a sprite', async ({ rend
     });
 
     expectPixel(out.pixels[0], [ 0, 255, 0 ], 'sprite with a shader');
-}, { knownBug: GITHUB + '230 (sprite.shader has no effect when multiTexture is on)', bugModes: [ 'webgl-multi' ] });
+});
 
 forEachMode('#230: a sprite without a texture can be drawn by a shader', async ({ render }) =>
 {
@@ -204,7 +202,7 @@ forEachMode('#230: a sprite without a texture can be drawn by a shader', async (
     });
 
     expectPixel(out.pixels[0], [ 0, 255, 0 ], 'texture-less sprite with a shader');
-}, { knownBug: GITHUB + '230 (sprite.shader has no effect when multiTexture is on)', bugModes: [ 'webgl-multi' ] });
+});
 
 forEachMode('#230: a filtered sprite does not break a sprite with the same texture', async ({ render }) =>
 {

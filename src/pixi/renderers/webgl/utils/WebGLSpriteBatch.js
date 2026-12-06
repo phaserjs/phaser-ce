@@ -869,7 +869,7 @@ PIXI.WebGLSpriteBatch.prototype._setBatchShader = function (currentShader)
 
         shader.fragmentSrc = currentShader.fragmentSrc;
         shader.uniforms = currentShader.uniforms;
-        shader.init();
+        shader.init(true);
 
         currentShader.shaders[gl.id] = shader;
     }

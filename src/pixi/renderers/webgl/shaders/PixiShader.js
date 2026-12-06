@@ -29,7 +29,9 @@ PIXI.buildMultiTextureIfs = function (maxTextures, colorSuffix)
 
 /**
  * Points every sampler of a multi-texture shader at its own texture unit. An empty texture is bound to each
- * unit first, to avoid WebGL warnings about incomplete samplers. The shader program must be in use.
+ * unit that has no texture bound, to avoid WebGL warnings about incomplete samplers. Units that already have a
+ * texture bound are left alone, because a shader can be created while sprites are waiting in a batch.
+ * The shader program must be in use.
  *
  * @method PIXI.bindMultiTextureSamplers
  * @static
@@ -40,16 +42,24 @@ PIXI.buildMultiTextureIfs = function (maxTextures, colorSuffix)
 PIXI.bindMultiTextureSamplers = function (gl, location, maxTextures)
 {
     var indices = [];
-
-    var tempTexture = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, tempTexture);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
+    var tempTexture = null;
 
     for (var i = 0; i < maxTextures; ++i)
     {
         gl.activeTexture(gl.TEXTURE0 + i);
-        gl.bindTexture(gl.TEXTURE_2D, tempTexture);
+
+        if (!gl.getParameter(gl.TEXTURE_BINDING_2D))
+        {
+            if (!tempTexture)
+            {
+                tempTexture = gl.createTexture();
+                gl.bindTexture(gl.TEXTURE_2D, tempTexture);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, null);
+            }
+
+            gl.bindTexture(gl.TEXTURE_2D, tempTexture);
+        }
+
         indices.push(i);
     }
 

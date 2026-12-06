@@ -10,6 +10,7 @@
 
 ### Bug Fixes
 
+- `multiTexture: true`: `sprite.shader` now draws with its own fragment source instead of the default multi-texture shader (#230), and creating a shader while sprites are batched no longer overwrites their bound textures. `PIXI.bindMultiTextureSamplers()` now only binds its empty texture to units that have no texture.
 - A filter on a masked `Phaser.Group` or `Phaser.Sprite` no longer ignores the mask (#173). The framebuffer that filters render into now has a depth/stencil buffer attached and allocated.
 - `multiTexture: true`: `Phaser.Filter` no longer renders black with `GL_INVALID_OPERATION`. The filter's framebuffer texture was left bound to a texture unit while it was the render target, which the multi-texture sprite shader sampled as a feedback loop.
 - `multiTexture: true`: a texture that changed after it was uploaded (for example a canvas source followed by `baseTexture.dirty()`) is now re-uploaded even when it is not the first texture in its batch.

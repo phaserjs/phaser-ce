@@ -185,7 +185,7 @@ forEachMode('a sprite with its own shader between two default-shader sprites', a
     expectPixel(out.pixels[0], colors.color(0), 'before shader');
     expectPixel(out.pixels[1], GREEN, 'custom shader');
     expectPixel(out.pixels[2], colors.color(1), 'after shader');
-}, { knownBug: 'sprite.shader in a shared multi-texture batch renders the neighbouring default-shader sprite black; custom shaders also fail with Phaser.Filter in multi-texture mode (root cause not yet investigated)', bugModes: [ 'webgl-multi' ] });
+});
 
 /* --- Texture reuse patterns ---------------------------------------------------------------------------------- */
 
