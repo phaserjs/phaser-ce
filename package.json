@@ -38,6 +38,8 @@
     "check-ts": "./scripts/check-ts.sh",
     "check-version": "./scripts/check-version.sh",
     "grunt": "grunt",
+    "test-render": "npm run build-test && playwright test",
+    "test-render-only": "playwright test",
     "tsc": "./node_modules/typescript/bin/tsc"
   },
   "browserslist": [
@@ -64,6 +66,7 @@
     "phaser"
   ],
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "eslint": "^8.57.1",
     "eslint-plugin-compat": "^6.2.1",
     "grunt": "^1.0.4",
@@ -97,4 +100,3 @@
       "typescript/pixi.comments.d.ts"
     ]
   }
-

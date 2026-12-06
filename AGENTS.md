@@ -38,11 +38,22 @@ npm ci
 - `npm run check-src` runs `eslint src`.
 - `npm run check-ts` runs `scripts/check-ts.sh`, which compiles the `.d.ts` files with `tsc --noImplicitAny`.
 - `npm run check-build` runs `scripts/check-build.sh`, which checks syntax of `build/*.js` and `build/custom/*.js` with `node --check`.
-- There are no unit tests. Verify runtime behavior by loading a build in a browser.
+- There are no unit tests. Rendering is covered by the Playwright specs in `tests/render/` (see below). Verify other runtime behavior by loading a build in a browser.
 - Do not claim runtime behavior (rendering, physics, input) is verified unless you ran it in a browser. State what you did not verify.
 - CI (`.github/workflows/nodejs.yml`) only runs `npm ci && npm run check`. It does not validate `build/` or runtime behavior.
 - While iterating, run `npx eslint <file>`. Run `npm run check` once at the end, since it also compiles the type definitions.
 - Do not run the `dist` task just to verify a change. It overwrites tracked files in `build/`. Use `npm run build-test` instead.
+
+## Rendering tests (Playwright)
+
+- `npm run test-render` builds `dist/phaser-test.js` (all modules except Ninja, including Creature), then runs Playwright (Chromium, software WebGL). `npm run test-render-only` skips the builds. Rebuild with `npm run build-test` after every `src/` change, or the tests run against stale code.
+- Local only: not run in CI, and `npm run check` does not run them.
+- Specs live in `tests/render/*.spec.js`. Each test runs in a fresh page. Use `forEachMode(title, fn)` from `tests/render/helpers.js` to run it in `webgl` and `webgl-multi`, and `expectPixel` to check `gl.readPixels` values.
+- The `scene` passed to `render()` is serialized and runs in the page. It must be self-contained: pass data through `args`, not closures or `require`d values.
+- `knownBug: '<description>'` marks a test that asserts the correct behavior but fails today. It is a report annotation only: the test really fails. Remove `knownBug` when you fix the bug.
+- Creature tests use the synthetic pack in `tests/render/fixtures/`. Creature needs `play()` before it has a pose.
+- Canvas parity is not covered yet.
+- `tests/.eslintrc.json` sets Node and ES2018 for these files. Run `npx eslint tests`.
 
 ## Waiting in browser tests (Playwright etc.)
 

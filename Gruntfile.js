@@ -478,9 +478,9 @@ module.exports = function (grunt)
         grunt.task.run('custom');
     });
 
-    grunt.registerTask('buildtest', 'Phaser Test Build (all libs)', function ()
+    grunt.registerTask('buildtest', 'Phaser Test Build (all libs, with Creature)', function ()
     {
-        grunt.option('exclude', 'ninja,creature');
+        grunt.option('exclude', 'ninja');
         grunt.option('filename', 'phaser-test');
         grunt.option('sourcemap', false);
         grunt.option('copy', false);
@@ -489,9 +489,9 @@ module.exports = function (grunt)
         grunt.task.run('custom');
     });
 
-    grunt.registerTask('buildtestugly', 'Phaser Test Build (all libs)', function ()
+    grunt.registerTask('buildtestugly', 'Phaser Test Build (all libs, with Creature)', function ()
     {
-        grunt.option('exclude', 'ninja,creature');
+        grunt.option('exclude', 'ninja');
         grunt.option('filename', 'phaser-test');
         grunt.option('sourcemap', false);
         grunt.option('copy', false);

@@ -14,3 +14,7 @@ node_modules/
 dist/
 /npm-debug.log
 out/
+
+# Playwright
+test-results/
+playwright-report/

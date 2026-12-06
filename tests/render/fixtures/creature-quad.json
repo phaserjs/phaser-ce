@@ -1,0 +1,155 @@
+{
+  "mesh": {
+    "points": [
+      0,
+      0,
+      16,
+      0,
+      16,
+      -16,
+      0,
+      -16
+    ],
+    "indices": [
+      0,
+      1,
+      2,
+      0,
+      2,
+      3
+    ],
+    "uvs": [
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1
+    ],
+    "regions": {
+      "quad": {
+        "id": 0,
+        "start_pt_index": 0,
+        "end_pt_index": 3,
+        "start_index": 0,
+        "end_index": 5,
+        "weights": {
+          "root": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    }
+  },
+  "skeleton": {
+    "root": {
+      "id": 0,
+      "restParentMat": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "localRestStartPt": [
+        0,
+        0,
+        0
+      ],
+      "localRestEndPt": [
+        16,
+        0,
+        0
+      ],
+      "children": []
+    }
+  },
+  "animation": {
+    "default": {
+      "bones": {
+        "0": {
+          "root": {
+            "start_pt": [
+              0,
+              0,
+              0
+            ],
+            "end_pt": [
+              16,
+              0,
+              0
+            ]
+          }
+        },
+        "1": {
+          "root": {
+            "start_pt": [
+              0,
+              0,
+              0
+            ],
+            "end_pt": [
+              16,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "meshes": {
+        "0": {
+          "quad": {
+            "use_local_displacements": false,
+            "use_post_displacements": false
+          }
+        },
+        "1": {
+          "quad": {
+            "use_local_displacements": false,
+            "use_post_displacements": false
+          }
+        }
+      },
+      "uv_swaps": {
+        "0": {
+          "quad": {
+            "enabled": false
+          }
+        },
+        "1": {
+          "quad": {
+            "enabled": false
+          }
+        }
+      },
+      "mesh_opacities": {
+        "0": {
+          "quad": {
+            "opacity": 100
+          }
+        },
+        "1": {
+          "quad": {
+            "opacity": 100
+          }
+        }
+      }
+    }
+  }
+}
