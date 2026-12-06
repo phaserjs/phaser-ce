@@ -276,7 +276,7 @@ forEachMode('Rope as the first object drawn', async ({ render }) =>
 
     expectPixel(out.pixels[0], colors.color(0), 'start of rope');
     expectPixel(out.pixels[1], colors.color(1), 'end of rope');
-}, { knownBug: 'a Rope drawn before any sprite raises GL_INVALID_OPERATION; likely StripShader enables aTextureIndex without a buffer (root cause not yet confirmed)' });
+});
 
 forEachMode('Graphics', async ({ render }) =>
 {

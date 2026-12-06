@@ -17,6 +17,7 @@
 - `multiTexture: true`: `Phaser.Rope`, `Phaser.Creature`, and filters now tell the sprite batches which textures they bound, so sprites drawn after them no longer sample the wrong texture.
 - `Phaser.Creature` looked up a `uSamplerArray` uniform that its shader does not have when `multiTexture` was on. It now looks up `uSampler` in both modes.
 - `Phaser.SpriteBatch` now uploads a child's texture when it has not been uploaded yet, instead of drawing the child with the first child's texture. `PIXI.WebGLFastSpriteBatch#flush` now draws right after such an upload instead of leaving the sprites for the next frame.
+- A `Phaser.Rope` drawn before any sprite no longer raises `GL_INVALID_OPERATION`. `PIXI.StripShader` no longer enables the `aTextureIndex` attribute, which had no buffer.
 
 ## Version 2.22.0 - 19 November 2026
 

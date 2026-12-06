@@ -177,7 +177,8 @@ PIXI.StripShader.prototype.initLocations = function (program)
     this.aVertexPosition = gl.getAttribLocation(program, 'aVertexPosition');
     this.aTextureCoord = gl.getAttribLocation(program, 'aTextureCoord');
 
-    this.attributes = [ this.aVertexPosition, this.aTextureCoord, this.aTextureIndex ];
+    // aTextureIndex is not fed by any buffer (Rope binds unit 0), so it stays disabled and reads as 0.
+    this.attributes = [ this.aVertexPosition, this.aTextureCoord ];
 
     this.translationMatrix = gl.getUniformLocation(program, 'translationMatrix');
     this.alpha = gl.getUniformLocation(program, 'alpha');
