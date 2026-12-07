@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+
+### Bug Fixes
+
+- Fixed P2 plane collisions at nonzero positions and refreshed P2 wall bounds when they are moved.
+
 ## Version 2.22.0 - 19 November 2026
 
 ### API Changes

@@ -719,6 +719,7 @@ Phaser.Physics.P2.prototype = {
             if (this.walls[wall])
             {
                 this.walls[wall].position = [ this.pxmi(x), this.pxmi(y) ];
+                this.walls[wall].aabbNeedsUpdate = true;
             }
             else
             {
