@@ -1,6 +1,6 @@
 # Change Log
 
-## Unreleased (Version 2.23.0)
+## Version 2.23.0 - 7 December 2026
 
 ### API Changes
 
