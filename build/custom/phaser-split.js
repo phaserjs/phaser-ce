@@ -7,7 +7,7 @@
 *
 * Phaser CE - https://github.com/phaserjs/phaser-ce
 *
-* v2.22.0 "2026-11-19" - Built: Thu Nov 19 2026 10:52:05
+* v2.23.0 "2026-12-07" - Built: Mon Dec 07 2026 16:26:55
 *
 * By Richard Davey http://www.photonstorm.com @photonstorm and Phaser CE contributors
 *
@@ -40,7 +40,7 @@ var Phaser = Phaser || { // jshint ignore:line
      * @constant Phaser.VERSION
      * @type {string}
      */
-    VERSION: '2.22.0',
+    VERSION: '2.23.0',
 
     /**
      * AUTO renderer - picks between WebGL or Canvas based on device.
@@ -7607,6 +7607,17 @@ Phaser.State.prototype.constructor = Phaser.State;
 /**
  * The State Manager is responsible for loading, setting up and switching game states.
  *
+ * #### `loaded` and `created` properties
+ *
+ * | Callback / event | `loaded` | `created` |
+ * |---|---|---|
+ * | `init()` | false | false |
+ * | `preload()` | false | false |
+ * | `loadRender()`, `loadUpdate()` | false | false |
+ * | `create()` | true | false |
+ * | `onStateCreated` signal | true | true |
+ * | `update()`, `preRender()`, `render()`, `postUpdate()`, `pause()`, `resume()`, `pauseUpdate()` | true | true |
+ *
  * @class Phaser.StateManager
  * @constructor
  * @param {Phaser.Game} game - A reference to the currently running game.
@@ -8400,7 +8411,7 @@ Phaser.StateManager.prototype.constructor = Phaser.StateManager;
 
 /**
  * @name Phaser.StateManager#loaded
- * @property {boolean} loaded - True if the current state has completed (or skipped) its load phase. If the state has a `preload` method, this will be true **after** it has finished loading. If the state does not have a `preload` method, this will be true at the time `create` or the first `update` is called and false before that. `loaded` will always be false during a state's `init`, `preload`, `loadUpdate` and `loadRender` methods.
+ * @property {boolean} loaded - True if the current state has completed or skipped its load phase. If the state has a `preload` method, this will be true **after** it has finished loading. If the state does not have a `preload` method, this will change from false to true during the state's start sequence, but not before `init` is called. This will always be false during a state's `init`, `preload`, `loadUpdate` and `loadRender` methods and true during its `create`, `update`, and `render` methods, whether the state has a `preload` method or not.
  * @readOnly
  */
 Object.defineProperty(Phaser.StateManager.prototype, 'loaded', {
@@ -8414,7 +8425,7 @@ Object.defineProperty(Phaser.StateManager.prototype, 'loaded', {
 
 /**
  * @name Phaser.StateManager#created
- * @property {boolean} created - True if the current state has completed its create phase. If the state has a `create` method, this will be true **after** it has been called. If the state does not have a `create` method, this will be true immediately after the state has finished loading. `created` will be always be false during a state's `init`, `preload`, `loadUpdate`, `loadRender` and `create` methods.
+ * @property {boolean} created - True if the current state has completed its create phase. If the state has a `create` method, this will be true **after** `create` has returned and false before that. If the state does not have a `create` method, this will be true immediately after the state has finished loading. This will be always be false during a state's `init`, `preload`, `loadUpdate`, `loadRender` and `create` methods and true during its `update` and `render` methods, whether the state has a `create` method or not.
  * @readOnly
  */
 Object.defineProperty(Phaser.StateManager.prototype, 'created', {
@@ -36031,6 +36042,14 @@ Phaser.RenderTexture.prototype._renderWebGL = function (displayObject, matrix, c
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.textureBuffer.frameBuffer);
 
+    /*
+     * The texture must not stay bound to its unit while it is the render target, as that is a feedback loop.
+     * The sprite batches rebind it the next time it is drawn.
+     */
+    gl.activeTexture(gl.TEXTURE0 + this.baseTexture.textureIndex);
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    PIXI.WebGLRenderer.textureArray[this.baseTexture.textureIndex] = null;
+
     if (clear)
     {
         this.textureBuffer.clear();
@@ -40231,18 +40250,7 @@ Phaser.Rope.prototype._renderStrip = function (renderSession)
         gl.bindBuffer(gl.ARRAY_BUFFER, this._uvBuffer);
         gl.vertexAttribPointer(shader.aTextureCoord, 2, gl.FLOAT, false, 0, 0);
 
-        gl.activeTexture(gl.TEXTURE0);
-
-        // check if a texture is dirty..
-        if (this.texture.baseTexture._dirty[gl.id])
-        {
-            renderSession.renderer.updateTexture(this.texture.baseTexture);
-        }
-        else
-        {
-            // bind the current texture
-            gl.bindTexture(gl.TEXTURE_2D, this.texture.baseTexture._glTextures[gl.id]);
-        }
+        renderSession.renderer.bindTextureUnit0(this.texture.baseTexture);
 
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this._indexBuffer);
     }
@@ -40259,17 +40267,7 @@ Phaser.Rope.prototype._renderStrip = function (renderSession)
         gl.bufferData(gl.ARRAY_BUFFER, this.uvs, gl.STATIC_DRAW);
         gl.vertexAttribPointer(shader.aTextureCoord, 2, gl.FLOAT, false, 0, 0);
 
-        gl.activeTexture(gl.TEXTURE0);
-
-        // check if a texture is dirty..
-        if (this.texture.baseTexture._dirty[gl.id])
-        {
-            renderSession.renderer.updateTexture(this.texture.baseTexture);
-        }
-        else
-        {
-            gl.bindTexture(gl.TEXTURE_2D, this.texture.baseTexture._glTextures[gl.id]);
-        }
+        renderSession.renderer.bindTextureUnit0(this.texture.baseTexture);
 
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this._indexBuffer);
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this.indices, gl.STATIC_DRAW);
@@ -40291,7 +40289,7 @@ Phaser.Rope.prototype._renderCanvas = function (renderSession)
     {
         return;
     }
-    
+
     var context = renderSession.context;
 
     var transform = this.worldTransform;
