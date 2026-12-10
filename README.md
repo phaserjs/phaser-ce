@@ -1,20 +1,10 @@
 # Phaser CE (Community Edition)
 
-Phaser CE is a fast, free, and fun open source HTML5 game framework. It uses a custom build of [Pixi.js](https://github.com/GoodBoyDigital/pixi.js/) for WebGL and Canvas rendering, and supports desktop and mobile web browsers. Games can be compiled to iOS, Android and native desktop apps via 3rd party tools. You can use JavaScript or TypeScript for development.
+Phaser CE is the community-maintained continuation of Phaser 2.
 
-Phaser CE is based on Phaser v2.6.2 by Photon Storm. [Phaser](https://phaser.io/phaser4) is the current and fully maintained version.
+For new projects, we recommend [Phaser 4](https://phaser.io/phaser4), the current, fully maintained version.
 
-The [current Phaser CE release is 2.22.0](https://github.com/phaserjs/phaser-ce/releases/tag/v2.22.0).
-
-- [Phaser CE API Documentation](https://phaserjs.github.io/phaser-ce/)
-- [Phaser 2 Examples](https://samme.github.io/phaser-examples-mirror/) ([source code][examples])
-- [New Phaser CE examples](https://codepen.io/collection/AMbZgY/)
-- [Phaser 2/CE Forum][forum]
-- [Phaser on Discord](http://phaser.io/community/discord)
-- [Phaser plugins on GitHub](https://github.com/search?q=topic%3Aphaser-plugin&type=Repositories)
-- [Phaser plugins on NPM](https://www.npmjs.com/browse/keyword/phaser-plugin)
-
-If you need API documentation for a [previous version](https://github.com/phaserjs/phaser-ce/releases), download the source code, e.g., <https://github.com/phaserjs/phaser-ce/archive/refs/tags/v2.6.2.zip>, unzip, and open `docs/index.html`.
+The [current Phaser CE release is 2.23.0](https://github.com/phaserjs/phaser-ce/releases/tag/v2.23.0).
 
 ## Contents
 
@@ -22,6 +12,7 @@ If you need API documentation for a [previous version](https://github.com/phaser
 - [Requirements](#requirements)
 - [Download Phaser CE](#download)
 - [Getting Started](#getting-started)
+- [Resources](#resources)
 - [Building Phaser CE](#building-phaser)
 - [Weekly Newsletter](#newsletter)
 - [Contributing](#contributing)
@@ -31,13 +22,9 @@ If you need API documentation for a [previous version](https://github.com/phaser
 
 ## What is Phaser CE for?
 
-Phaser CE is a community-maintained continuation of Phaser 2. It is intended for:
-
 - Maintaining existing Phaser 2 games
 - Projects that must support legacy browsers like Internet Explorer 9+ or older Android
 - Projects that rely on features not carried into newer versions, such as Creature mesh animation, Ninja physics, or P2 physics
-
-For new projects, we recommend [Phaser](https://phaser.io/phaser4), the current, fully maintained version.
 
 <a name="requirements"></a>
 
@@ -88,19 +75,19 @@ Please see additional steps for [Browserify/CommonJS](#browserify) and [Webpack]
 [Phaser CE is on jsDelivr](http://www.jsdelivr.com/projects/phaser-ce). Include the following in your html:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/phaser-ce@2.22.0/build/phaser.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/phaser-ce@2.23.0/build/phaser.js"></script>
 ```
 
 or the minified version:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/phaser-ce@2.22.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/phaser-ce@2.23.0"></script>
 ```
 
-[Custom builds](https://cdn.jsdelivr.net/npm/phaser-ce@2.22.0/build/custom/) are available too, e.g.,
+[Custom builds](https://cdn.jsdelivr.net/npm/phaser-ce@2.23.0/build/custom/) are available too, e.g.,
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/phaser-ce@2.22.0/build/custom/phaser-arcade-physics.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/phaser-ce@2.23.0/build/custom/phaser-arcade-physics.js"></script>
 ```
 
 <a name="getting-started"></a>
@@ -110,6 +97,18 @@ or the minified version:
 Our [Getting Started Guide](https://phaser.io/tutorials/getting-started-phaser2/) will get you up to speed quickly: from [setting up a web server](https://phaser.io/tutorials/getting-started/part2) to picking an editor/IDE. After that read our [Making your first Game](https://phaser.io/tutorials/making-your-first-phaser-2-game/) tutorial. Please work through this, **no matter what your development experience**, to learn how Phaser CE approaches things.
 
 Using **TypeScript**? See Phaser CE's [TypeScript definitions](https://github.com/phaserjs/phaser-ce/tree/master/typescript) and the [Using Phaser with TypeScript](https://phaser.io/tutorials/how-to-use-phaser-with-typescript).
+
+## Resources
+
+- [Phaser CE API Documentation](https://phaserjs.github.io/phaser-ce/)
+- [Phaser 2 Examples](https://samme.github.io/phaser-examples-mirror/) ([source code][examples])
+- [New Phaser CE examples](https://codepen.io/collection/AMbZgY/)
+- [Phaser 2/CE Forum][forum]
+- [Phaser on Discord](http://phaser.io/community/discord)
+- [Phaser plugins on GitHub](https://github.com/search?q=topic%3Aphaser-plugin&type=Repositories)
+- [Phaser plugins on NPM](https://www.npmjs.com/browse/keyword/phaser-plugin)
+
+If you need API documentation for a [previous version](https://github.com/phaserjs/phaser-ce/releases), download the source code, e.g., <https://github.com/phaserjs/phaser-ce/archive/refs/tags/v2.6.2.zip>, unzip, and open `docs/index.html`.
 
 ### Source Code Examples
 
@@ -253,10 +252,10 @@ The Phaser logo and characters are © 2024 Photon Storm Limited. All rights rese
 
 "Above all, video games are meant to be just one thing: fun. Fun for everyone." - Satoru Iwata
 
-[get-js]: https://github.com/phaserjs/phaser-ce/releases/download/v2.22.0/phaser.js
-[get-minjs]: https://github.com/phaserjs/phaser-ce/releases/download/v2.22.0/phaser.min.js
-[get-zip]: https://github.com/phaserjs/phaser-ce/archive/v2.22.0.zip
-[get-tgz]: https://github.com/phaserjs/phaser-ce/archive/v2.22.0.tar.gz
+[get-js]: https://github.com/phaserjs/phaser-ce/releases/download/v2.23.0/phaser.js
+[get-minjs]: https://github.com/phaserjs/phaser-ce/releases/download/v2.23.0/phaser.min.js
+[get-zip]: https://github.com/phaserjs/phaser-ce/archive/v2.23.0.zip
+[get-tgz]: https://github.com/phaserjs/phaser-ce/archive/v2.23.0.tar.gz
 [clone-http]: https://github.com/phaserjs/phaser-ce.git
 [clone-ssh]: ssh://git@github.com/phaserjs/phaser-ce.git
 [clone-svn]: https://github.com/phaserjs/phaser-ce

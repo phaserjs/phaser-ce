@@ -1066,6 +1066,9 @@ declare module PIXI {
 
     }
 
+    export function buildMultiTextureIfs(maxTextures: number, colorSuffix?: string): string;
+    export function bindMultiTextureSamplers(gl: WebGLRenderingContext, location: WebGLUniformLocation, maxTextures: number): void;
+
     export class PixiShader implements IPixiShader {
 
 
@@ -1189,6 +1192,11 @@ declare module PIXI {
         */
         init(): void;
 
+        /**
+        * Initialises the shader when multi-texture rendering is enabled. The constructor uses this in place of `init`.
+        */
+        initMulti(): void;
+
     }
 
     export class PrimitiveShader implements IPixiShader {
@@ -1305,6 +1313,11 @@ declare module PIXI {
         * Initialises the shader.
         */
         init(): void;
+
+        /**
+        * Initialises the shader when multi-texture rendering is enabled. The constructor uses this in place of `init`.
+        */
+        initMulti(): void;
 
     }
 
@@ -1715,11 +1728,25 @@ declare module PIXI {
         render(spriteBatch: SpriteBatch): void;
 
         /**
+        * Multi-texture version of {@link PIXI.WebGLFastSpriteBatch#render}. Each texture is bound to its own texture unit.
+        * 
+        * @param spriteBatch
+        */
+        renderMulti(spriteBatch: SpriteBatch): void;
+
+        /**
         * 
         * 
         * @param sprite
         */
         renderSprite(sprite: Sprite): void;
+
+        /**
+        * Multi-texture version of {@link PIXI.WebGLFastSpriteBatch#renderSprite}.
+        * 
+        * @param sprite
+        */
+        renderSpriteMulti(sprite: Sprite): void;
 
         /**
         * Sets the WebGL Context.
@@ -1957,6 +1984,12 @@ declare module PIXI {
 
         static createWebGLTexture(texture: Texture, gl: WebGLRenderingContext): void;
 
+        /**
+        * Forgets which base texture each texture unit holds. Code that binds textures directly, outside the sprite
+        * batches, calls this so the multi-texture sprite batches rebind their textures before drawing.
+        */
+        static clearTextureArray(): void;
+
 
         /**
         * The WebGLRenderer draws the stage and all its content onto a webGL enabled canvas. This renderer
@@ -2087,6 +2120,15 @@ declare module PIXI {
         * @return True if the texture was successfully bound, otherwise false.
         */
         updateTexture(texture: Texture): void;
+
+        /**
+        * Binds a base texture to texture unit 0 for display objects that draw outside the sprite batch, such as a Rope
+        * or a Creature. The texture is uploaded first if it has changed. The texture unit cache used by the multi-texture
+        * sprite batches is kept in sync, so they rebind whatever this replaced.
+        * 
+        * @param texture the base texture to bind
+        */
+        bindTextureUnit0(texture: Texture): void;
 
         /**
         * Removes everything from the renderer (event listeners, spritebatch, etc...)
@@ -2259,12 +2301,27 @@ declare module PIXI {
         flush(shader?: IPixiShader): void;
 
         /**
+        * Multi-texture version of {@link PIXI.WebGLSpriteBatch#flush}. Sprites with different textures stay in the same
+        * draw call: the batch only splits when the blend mode or shader changes.
+        */
+        flushMulti(): void;
+
+        /**
         * 
         * 
         * @param sprite the sprite to render when using this spritebatch
         * @param matrix Optional matrix. If provided the Display Object will be rendered using this matrix, otherwise it will use its worldTransform.
         */
         render(sprite: Sprite): void;
+
+        /**
+        * Multi-texture version of {@link PIXI.WebGLSpriteBatch#render}. Binds the sprite's texture to its own texture unit,
+        * so sprites with different textures can share a draw call.
+        * 
+        * @param sprite the sprite to render when using this spritebatch
+        * @param matrix Optional matrix. If provided the Display Object will be rendered using this matrix, otherwise it will use its worldTransform.
+        */
+        renderMulti(sprite: Sprite): void;
 
         /**
         * 
@@ -2276,11 +2333,27 @@ declare module PIXI {
         renderBatch(texture: Texture, size: number, startIndex: number): void;
 
         /**
+        * Multi-texture version of {@link PIXI.WebGLSpriteBatch#renderBatch}. Every sprite's texture is already bound to its
+        * own texture unit and uploaded when the sprite is added to the batch, so this only draws.
+        * 
+        * @param size
+        * @param startIndex
+        */
+        renderBatchMulti(size: number, startIndex: number): void;
+
+        /**
         * Renders a TilingSprite using the spriteBatch.
         * 
         * @param sprite the sprite to render
         */
         renderTilingSprite(sprite: TilingSprite): void;
+
+        /**
+        * Multi-texture version of {@link PIXI.WebGLSpriteBatch#renderTilingSprite}.
+        * 
+        * @param sprite the sprite to render
+        */
+        renderTilingSpriteMulti(sprite: TilingSprite): void;
         setBlendMode(blendMode: blendModes): void;
 
         /**

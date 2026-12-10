@@ -6,7 +6,7 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Phaser CE Namespace: PIXI</title>
-	<link rel="stylesheet" href="styles/site.phaser.css?2026111910">
+	<link rel="stylesheet" href="styles/site.phaser.css?2026120716">
 </head>
 
 <body>
@@ -167,7 +167,7 @@
 	<dt class="tag-source method-doc-label method-doc-details-label">Source:</dt>
 	<dd class="tag-source">
     
-      <a href="https://github.com/phaserjs/phaser-ce/blob/v2.22.0/src/pixi/Pixi.js#L1" title="PIXI on line 1 of src/pixi/Pixi.js">src/pixi/Pixi.js line 1</a>
+      <a href="https://github.com/phaserjs/phaser-ce/blob/v2.23.0/src/pixi/Pixi.js#L1" title="PIXI on line 1 of src/pixi/Pixi.js">src/pixi/Pixi.js line 1</a>
     
 
 	
@@ -324,7 +324,7 @@ Instead <a href="PIXI.Texture.html#valid">PIXI.Texture#valid</a> will be set to 
 	<dt class="tag-source method-doc-label method-doc-details-label">Source:</dt>
 	<dd class="tag-source">
     
-      <a href="https://github.com/phaserjs/phaser-ce/blob/v2.22.0/src/pixi/textures/Texture.js#L12" title="TextureSilentFail on line 12 of src/pixi/textures/Texture.js">src/pixi/textures/Texture.js line 12</a>
+      <a href="https://github.com/phaserjs/phaser-ce/blob/v2.23.0/src/pixi/textures/Texture.js#L12" title="TextureSilentFail on line 12 of src/pixi/textures/Texture.js">src/pixi/textures/Texture.js line 12</a>
     
 
 	
@@ -393,7 +393,7 @@ Instead <a href="PIXI.Texture.html#valid">PIXI.Texture#valid</a> will be set to 
 	<dt class="tag-source method-doc-label method-doc-details-label">Source:</dt>
 	<dd class="tag-source">
     
-      <a href="https://github.com/phaserjs/phaser-ce/blob/v2.22.0/src/pixi/renderers/webgl/WebGLRenderer.js#L5" title="glContexts on line 5 of src/pixi/renderers/webgl/WebGLRenderer.js">src/pixi/renderers/webgl/WebGLRenderer.js line 5</a>
+      <a href="https://github.com/phaserjs/phaser-ce/blob/v2.23.0/src/pixi/renderers/webgl/WebGLRenderer.js#L5" title="glContexts on line 5 of src/pixi/renderers/webgl/WebGLRenderer.js">src/pixi/renderers/webgl/WebGLRenderer.js line 5</a>
     
 
 	
@@ -541,7 +541,7 @@ Instead <a href="PIXI.Texture.html#valid">PIXI.Texture#valid</a> will be set to 
 	<dt class="tag-source method-doc-label method-doc-details-label">Source:</dt>
 	<dd class="tag-source">
     
-      <a href="https://github.com/phaserjs/phaser-ce/blob/v2.22.0/src/pixi/renderers/webgl/utils/WebGLShaderUtils.js#L26" title="CompileFragmentShader on line 26 of src/pixi/renderers/webgl/utils/WebGLShaderUtils.js">src/pixi/renderers/webgl/utils/WebGLShaderUtils.js line 26</a>
+      <a href="https://github.com/phaserjs/phaser-ce/blob/v2.23.0/src/pixi/renderers/webgl/utils/WebGLShaderUtils.js#L26" title="CompileFragmentShader on line 26 of src/pixi/renderers/webgl/utils/WebGLShaderUtils.js">src/pixi/renderers/webgl/utils/WebGLShaderUtils.js line 26</a>
     
 
 	
@@ -715,7 +715,7 @@ Instead <a href="PIXI.Texture.html#valid">PIXI.Texture#valid</a> will be set to 
 	<dt class="tag-source method-doc-label method-doc-details-label">Source:</dt>
 	<dd class="tag-source">
     
-      <a href="https://github.com/phaserjs/phaser-ce/blob/v2.22.0/src/pixi/renderers/webgl/utils/WebGLShaderUtils.js#L14" title="CompileVertexShader on line 14 of src/pixi/renderers/webgl/utils/WebGLShaderUtils.js">src/pixi/renderers/webgl/utils/WebGLShaderUtils.js line 14</a>
+      <a href="https://github.com/phaserjs/phaser-ce/blob/v2.23.0/src/pixi/renderers/webgl/utils/WebGLShaderUtils.js#L14" title="CompileVertexShader on line 14 of src/pixi/renderers/webgl/utils/WebGLShaderUtils.js">src/pixi/renderers/webgl/utils/WebGLShaderUtils.js line 14</a>
     
 
 	
@@ -749,6 +749,406 @@ Instead <a href="PIXI.Texture.html#valid">PIXI.Texture#valid</a> will be set to 
     <dd>
         
 <span class="param-type">Any</span>
+
+
+
+    </dd>
+</dl>
+
+
+        
+
+    
+</dd>
+
+        
+            
+<dt>
+    <h4 class="name" id=".bindMultiTextureSamplers" data-name="bindMultiTextureSamplers">
+      <span class="type-signature">&lt;static> </span>bindMultiTextureSamplers(gl, location, maxTextures)
+      
+    </h4>
+    
+</dt>
+<dd>
+
+    
+    <div class="description method-description">
+        <p>Points every sampler of a multi-texture shader at its own texture unit. An empty texture is bound to each
+unit that has no texture bound, to avoid WebGL warnings about incomplete samplers. Units that already have a
+texture bound are left alone, because a shader can be created while sprites are waiting in a batch.
+The shader program must be in use.</p>
+    </div>
+    
+
+    
+
+    
+
+    
+    
+        <h5>Parameters:</h5>
+        
+
+<table class="params table table-striped">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>gl</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">WebGLRenderingContext</span>
+
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description param-description last"><p>The WebGL context.</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>location</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">WebGLUniformLocation</span>
+
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description param-description last"><p>The location of <code>uSamplerArray[0]</code>.</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>maxTextures</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+
+            
+            </td>
+
+            
+
+            
+
+            <td class="description param-description last"><p>The number of texture units available.</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+    
+
+    
+<dl class="details">
+    
+
+	
+
+	
+
+	
+
+    
+
+    
+
+    
+
+    
+
+	
+
+	
+
+	
+
+	
+
+	
+
+
+
+	
+	<dt class="tag-source method-doc-label method-doc-details-label">Source:</dt>
+	<dd class="tag-source">
+    
+      <a href="https://github.com/phaserjs/phaser-ce/blob/v2.23.0/src/pixi/renderers/webgl/shaders/PixiShader.js#L30" title="bindMultiTextureSamplers on line 30 of src/pixi/renderers/webgl/shaders/PixiShader.js">src/pixi/renderers/webgl/shaders/PixiShader.js line 30</a>
+    
+
+	
+
+	
+
+	
+</dl>
+
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+</dd>
+
+        
+            
+<dt>
+    <h4 class="name" id=".buildMultiTextureIfs" data-name="buildMultiTextureIfs">
+      <span class="type-signature">&lt;static> </span>buildMultiTextureIfs(maxTextures [, colorSuffix])
+      
+    </h4>
+    
+</dt>
+<dd>
+
+    
+    <div class="description method-description">
+        <p>Builds the GLSL if-chain used by multi-texture fragment shaders to pick a sampler from <code>uSamplerArray</code>
+using the <code>vTextureIndex</code> varying.</p>
+    </div>
+    
+
+    
+
+    
+
+    
+    
+        <h5>Parameters:</h5>
+        
+
+<table class="params table table-striped">
+    <thead>
+    <tr>
+        
+        <th>Name</th>
+        
+
+        <th>Type</th>
+
+        
+        <th>Argument</th>
+        
+
+        
+        <th>Default</th>
+        
+
+        <th class="last">Description</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    
+
+        <tr>
+            
+                <td class="name"><code>maxTextures</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">number</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                </td>
+            
+
+            <td class="description param-description last"><p>The number of texture units available.</p></td>
+        </tr>
+
+    
+
+        <tr>
+            
+                <td class="name"><code>colorSuffix</code></td>
+            
+
+            <td class="type">
+            
+                
+<span class="param-type">string</span>
+
+
+
+            
+            </td>
+
+            
+                <td class="attributes">
+                
+                    &lt;optional><br>
+                
+
+                
+
+                
+                </td>
+            
+
+            
+                <td class="default">
+                
+                    ''
+                
+                </td>
+            
+
+            <td class="description param-description last"><p>GLSL appended to each texture lookup, for example ' * vColor'.</p></td>
+        </tr>
+
+    
+    </tbody>
+</table>
+
+    
+
+    
+<dl class="details">
+    
+
+	
+
+	
+
+	
+
+    
+
+    
+
+    
+
+    
+
+	
+
+	
+
+	
+
+	
+
+	
+
+
+
+	
+	<dt class="tag-source method-doc-label method-doc-details-label">Source:</dt>
+	<dd class="tag-source">
+    
+      <a href="https://github.com/phaserjs/phaser-ce/blob/v2.23.0/src/pixi/renderers/webgl/shaders/PixiShader.js#L6" title="buildMultiTextureIfs on line 6 of src/pixi/renderers/webgl/shaders/PixiShader.js">src/pixi/renderers/webgl/shaders/PixiShader.js line 6</a>
+    
+
+	
+
+	
+
+	
+</dl>
+
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+    <h5>Returns:</h5>
+    
+            
+<div class="param-desc">
+    <p>The GLSL source.</p>
+</div>
+
+
+
+<dl>
+    <dt>
+        Type
+    </dt>
+    <dd>
+        
+<span class="param-type">string</span>
 
 
 
@@ -913,7 +1313,7 @@ Instead <a href="PIXI.Texture.html#valid">PIXI.Texture#valid</a> will be set to 
 	<dt class="tag-source method-doc-label method-doc-details-label">Source:</dt>
 	<dd class="tag-source">
     
-      <a href="https://github.com/phaserjs/phaser-ce/blob/v2.22.0/src/pixi/renderers/webgl/utils/WebGLShaderUtils.js#L69" title="compileProgram on line 69 of src/pixi/renderers/webgl/utils/WebGLShaderUtils.js">src/pixi/renderers/webgl/utils/WebGLShaderUtils.js line 69</a>
+      <a href="https://github.com/phaserjs/phaser-ce/blob/v2.23.0/src/pixi/renderers/webgl/utils/WebGLShaderUtils.js#L69" title="compileProgram on line 69 of src/pixi/renderers/webgl/utils/WebGLShaderUtils.js">src/pixi/renderers/webgl/utils/WebGLShaderUtils.js line 69</a>
     
 
 	
@@ -976,9 +1376,9 @@ Instead <a href="PIXI.Texture.html#valid">PIXI.Texture#valid</a> will be set to 
 
 
 <p class="package-signature">
-  phaser-ce@2.22.0
+  phaser-ce@2.23.0
   is on
-  <a href="https://github.com/photonstorm/phaser-ce/releases/tag/v2.22.0">GitHub</a>
+  <a href="https://github.com/photonstorm/phaser-ce/releases/tag/v2.23.0">GitHub</a>
   and
   <a href="https://www.npmjs.com/package/phaser-ce">NPM</a>
 </p>
@@ -995,7 +1395,7 @@ Instead <a href="PIXI.Texture.html#valid">PIXI.Texture#valid</a> will be set to 
 <p class="jsdoc-message">
 	Documentation generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 4.0.5</a>
 	
-		on 2026-11-19
+		on 2026-12-07
 	
 </p>
 
@@ -1023,7 +1423,7 @@ Instead <a href="PIXI.Texture.html#valid">PIXI.Texture#valid</a> will be set to 
 	</div>
 </div>
 
-<script defer src="scripts/bundle.js?2026111910"></script>
+<script defer src="scripts/bundle.js?2026120716"></script>
 
 
 
