@@ -12,6 +12,6 @@
   "dependencies": {
     "jsdoc": "^4.0.5",
     "moment": "^2.29.4",
-    "sanitize-html": "^2.12.1"
+    "sanitize-html": "^2.18.2"
   }
 }
